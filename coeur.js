@@ -1,11 +1,11 @@
 "use strict";
 /* ============ Le cœur : un réacteur à six bobines, une par domaine ============ */
-/* Chaque bobine est une jauge de 20 spires. Autour, un cadran de 24 heures, midi en haut, avec les rendez-vous du jour.
+/* Chaque bobine est une jauge de 20 spires. Autour, un cadran de 24 heures, minuit en haut et midi en bas, avec les rendez-vous du jour.
    Au centre, ce qu'il reste à faire et ce qui est déjà fait ; l'anneau fin montre la part faite, avec les mêmes nombres. */
 const SPIRES = 20, toile = $("#toile");
 const pol = (r, d) => { const a = (d - 90) * Math.PI / 180; return (r * Math.cos(a)).toFixed(1) + " " + (r * Math.sin(a)).toFixed(1) };
 const secteur = (a, b, s, e) => `M${pol(b, s)}A${b} ${b} 0 0 1 ${pol(b, e)}L${pol(a, e)}A${a} ${a} 0 0 0 ${pol(a, s)}Z`;
-const arc = (r, s, e) => `M${pol(r, s)}A${r} ${r} 0 ${e - s > 180 ? 1 : 0} 1 ${pol(r, e)}`, angleH = h => (h - 12) * 15;
+const arc = (r, s, e) => `M${pol(r, s)}A${r} ${r} 0 ${e - s > 180 ? 1 : 0} 1 ${pol(r, e)}`, angleH = h => h * 15;
 /* v : la part atteinte, de 0 à 1. l : le détail en entier. c : le même en court, pour le téléphone. */
 const BOBINES = [
   { k: "quetes", n: "Quêtes", lit: x => ({ v: x.semaine_cloturee_a_faire || !x.total ? 0 : x.faites / x.total, l: x.semaine_cloturee_a_faire ? "à clôturer" : x.faites + " sur " + x.total, c: x.semaine_cloturee_a_faire ? "à clore" : x.faites + "/" + x.total }) },
@@ -46,7 +46,7 @@ function peindreReacteur(X) {
   });
   const E = (X.hub?.aujourdhui || []).filter(e => e.heure);
   $("#rdv").innerHTML = E.map(e => { const a = angleH(minutes(e.heure) / 60), l = Math.max(8, Math.min(60, (e.duree_min || 60) / 4)); return `<path d="${arc(264, a, a + l)}" class="${e.fait ? "fini" : ""}"><title>${esc(e.heure + ", " + e.titre)}</title></path>` }).join("");
-  $("#aiguille").setAttribute("transform", `rotate(${angleH(h)})`); $("#passe").setAttribute("d", arc(286, -180, Math.max(-179.9, angleH(h))));
+  $("#aiguille").setAttribute("transform", `rotate(${angleH(h)})`); $("#passe").setAttribute("d", arc(286, 0, Math.max(.1, angleH(h))));
   peindreCentre(X); tracer();
 }
 /* Ce qui est déjà fait aujourd'hui : quêtes et événements. */
