@@ -13,15 +13,11 @@
 <link rel="stylesheet" href="commun.css">
 <link rel="stylesheet" href="jarvis.css">
 <link rel="stylesheet" href="cockpit.css">
-<script>if(navigator.standalone||matchMedia("(display-mode:standalone)").matches)document.documentElement.classList.add("installee")</script>
-<style>
-/* iPhone, écran d'accueil : iOS 26 floute le haut de la page s'il n'y trouve pas une bande fixe, pleine et opaque de plus de 10 px. */
-#bande{display:none}
-@media (max-width:999px){
-  .installee #bande{display:block;position:fixed;top:0;left:0;right:0;height:12px;background-color:var(--fond);z-index:2147483647}
-  .installee body{box-sizing:border-box;padding-top:12px}
-}
-</style>
+<script>
+/* Posée sur l'écran d'accueil de l'iPhone : voir « installee » dans jarvis.css. */
+if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)
+  document.documentElement.classList.add("installee");
+</script>
 </head><body data-vue="accueil">
 <div id="bande" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -115,5 +111,28 @@
 <dialog id="df" aria-labelledby="h-f"><div><div class="tete"><h2 id="h-f">À copier</h2><button type="button" class="b" data-x>Fermer</button></div><p>L'enregistrement direct n'est pas possible ici. Copie ce texte dans un fichier nommé <strong id="ft-nom"></strong>.</p><textarea id="ft-texte" rows="8" readonly aria-label="Contenu du fichier"></textarea><button type="button" class="b p" id="ft-copie">Copier</button></div></dialog>
 <div id="avis" role="status" hidden></div>
 
-<script src="outils.js"></script><script src="coffre.js"></script><script src="applis.js"></script><script src="dettes.js"></script><script src="calculs.js"></script><script src="citations.js"></script><script src="conseils.js"></script><script src="accueil.js"></script><script src="auto.js"></script><script src="mois.js"></script><script src="reglages.js"></script><script src="phrases.js"></script><script src="demandes.js"></script><script src="achat.js"></script><script src="recherche.js"></script><script src="liens.js"></script><script src="assistant.js"></script><script src="voix.js"></script><script src="coeur.js"></script><script src="charges.js"></script><script src="abonnements.js"></script><script src="cockpit.js"></script><script src="depart.js"></script>
+<script src="outils.js"></script>
+<script src="coffre.js"></script>
+<script src="applis.js"></script>
+<script src="dettes.js"></script>
+<script src="calculs.js"></script>
+<script src="citations.js"></script>
+<script src="conseils.js"></script>
+<script src="accueil.js"></script>
+<script src="auto.js"></script>
+<script src="mois.js"></script>
+<script src="reglages.js"></script>
+<script src="phrases.js"></script>
+<script src="demandes.js"></script>
+<script src="achat.js"></script>
+<script src="recherche.js"></script>
+<script src="liens.js"></script>
+<script src="assistant.js"></script>
+<script src="voix.js"></script>
+<script src="coeur.js"></script>
+<script src="marchand.js"></script>
+<script src="charges.js"></script>
+<script src="abonnements.js"></script>
+<script src="cockpit.js"></script>
+<script src="depart.js"></script>
 </body></html>

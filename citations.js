@@ -12,7 +12,11 @@ const CITATIONS = [
   ["FOR", "Le repos fait partie de l'entraînement.", ""],
   ["FOR", "Une séance faite vaut mieux qu'une séance parfaite.", ""],
   ["INT", "Plutôt la tête bien faite que bien pleine.", "Montaigne, Essais, I, 26"],
-  ["INT", "Ce qui trouble les hommes, ce ne sont pas les choses, mais les jugements qu'ils portent sur les choses.", "Épictète, Manuel, 5"],
+  [
+    "INT",
+    "Ce qui trouble les hommes, ce ne sont pas les choses, mais les jugements qu'ils portent sur les choses.",
+    "Épictète, Manuel, 5"
+  ],
   ["INT", "Dix pages par jour, c'est des dizaines de livres en quelques années.", ""],
   ["INT", "Apprendre, c'est accepter d'être débutant encore une fois.", ""],
   ["INT", "La curiosité est un muscle : plus tu t'en sers, plus elle grandit.", ""],
@@ -21,7 +25,11 @@ const CITATIONS = [
   ["INT", "Ne confonds pas t'informer et apprendre : seule la pratique transforme.", ""],
   ["INT", "Chaque question bien posée est à moitié résolue.", ""],
   ["INT", "Ton futur toi te remercie pour chaque heure d'apprentissage.", ""],
-  ["VOL", "Ce n'est pas parce que les choses sont difficiles que nous n'osons pas, c'est parce que nous n'osons pas qu'elles sont difficiles.", "Sénèque, Lettres à Lucilius, 104"],
+  [
+    "VOL",
+    "Ce n'est pas parce que les choses sont difficiles que nous n'osons pas, c'est parce que nous n'osons pas qu'elles sont difficiles.",
+    "Sénèque, Lettres à Lucilius, 104"
+  ],
   ["VOL", "Il n'est point de vent favorable pour celui qui ne sait où il va.", "Sénèque, Lettres à Lucilius, 71"],
   ["VOL", "La motivation te fait commencer, la discipline te fait continuer.", ""],
   ["VOL", "Fais d'abord la tâche que tu repousses, le reste de la journée sera léger.", ""],
@@ -31,8 +39,16 @@ const CITATIONS = [
   ["VOL", "La concentration, c'est l'art de dire non à tout le reste.", ""],
   ["VOL", "Rate un jour si tu dois, jamais deux d'affilée.", ""],
   ["VOL", "Tiens ta parole envers toi-même comme envers quelqu'un que tu respectes.", ""],
-  ["SAG", "Tout le malheur des hommes vient d'une seule chose, qui est de ne savoir pas demeurer en repos dans une chambre.", "Pascal, Pensées"],
-  ["SAG", "Ne cherche pas à ce que les événements arrivent comme tu veux, mais veuille les événements comme ils arrivent, et ta vie sera heureuse.", "Épictète, Manuel, 8"],
+  [
+    "SAG",
+    "Tout le malheur des hommes vient d'une seule chose, qui est de ne savoir pas demeurer en repos dans une chambre.",
+    "Pascal, Pensées"
+  ],
+  [
+    "SAG",
+    "Ne cherche pas à ce que les événements arrivent comme tu veux, mais veuille les événements comme ils arrivent, et ta vie sera heureuse.",
+    "Épictète, Manuel, 8"
+  ],
   ["SAG", "Un voyage de mille lieues commence par un pas.", "Lao Tseu, Tao Te King, 64"],
   ["SAG", "Dix minutes de silence valent parfois une heure de réflexion.", ""],
   ["SAG", "Écrire ta journée, c'est la vivre une deuxième fois, avec du recul.", ""],
@@ -41,8 +57,16 @@ const CITATIONS = [
   ["SAG", "Respire avant de répondre, observe avant de juger.", ""],
   ["SAG", "Le calme n'est pas l'absence de tempête, c'est la stabilité au milieu.", ""],
   ["SAG", "Chaque bilan honnête est une boussole pour la semaine suivante.", ""],
-  ["SOC", "On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux.", "Saint-Exupéry, Le Petit Prince, XXI"],
-  ["SOC", "Le meilleur moyen de se venger, c'est de ne pas ressembler à celui qui t'a offensé.", "Marc Aurèle, Pensées, VI, 6"],
+  [
+    "SOC",
+    "On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux.",
+    "Saint-Exupéry, Le Petit Prince, XXI"
+  ],
+  [
+    "SOC",
+    "Le meilleur moyen de se venger, c'est de ne pas ressembler à celui qui t'a offensé.",
+    "Marc Aurèle, Pensées, VI, 6"
+  ],
   ["SOC", "Pose ton téléphone : la personne en face mérite ta présence entière.", ""],
   ["SOC", "Les souvenirs de famille se construisent dans les moments ordinaires.", ""],
   ["SOC", "Trente minutes de vraie attention valent mieux qu'une journée distraite.", ""],
@@ -51,17 +75,29 @@ const CITATIONS = [
   ["SOC", "Être là, c'est déjà beaucoup dire.", ""],
   ["SOC", "Ta réussite a plus de valeur quand elle est partagée.", ""],
   ["SOC", "Les gens oublient ce que tu dis, pas comment tu les fais se sentir.", ""],
-  ["PRO", "Ce n'est pas l'homme qui a peu, mais celui qui désire davantage, qui est pauvre.", "Sénèque, Lettres à Lucilius, 2"],
+  [
+    "PRO",
+    "Ce n'est pas l'homme qui a peu, mais celui qui désire davantage, qui est pauvre.",
+    "Sénèque, Lettres à Lucilius, 2"
+  ],
   ["PRO", "Le premier client est le plus dur, les suivants viennent de ta constance.", ""],
   ["PRO", "Publie avant d'être prêt : la qualité vient avec la répétition.", ""],
-  ["PRO", "Chaque action commerciale est une graine : toutes ne poussent pas, mais aucune ne pousse sans être plantée.", ""],
+  [
+    "PRO",
+    "Chaque action commerciale est une graine : toutes ne poussent pas, mais aucune ne pousse sans être plantée.",
+    ""
+  ],
   ["PRO", "Ton entreprise grandit à la vitesse de tes habitudes.", ""],
   ["PRO", "Un « non » d'un prospect n'est pas un échec, c'est une donnée.", ""],
   ["PRO", "Construis quelque chose qui aide vraiment, l'argent suit la valeur.", ""],
   ["PRO", "Vingt minutes par jour sur ton projet valent mieux qu'un week-end par mois.", ""],
   ["PRO", "L'ambition sans plan reste un rêve, le plan sans action reste un papier.", ""],
   ["PRO", "Mesure tes progrès en semaines, ta réussite en années.", ""],
-  ["COR", "Il y a plus de raison dans ton corps que dans ta meilleure sagesse.", "Nietzsche, Ainsi parlait Zarathoustra, « Des contempteurs du corps »"],
+  [
+    "COR",
+    "Il y a plus de raison dans ton corps que dans ta meilleure sagesse.",
+    "Nietzsche, Ainsi parlait Zarathoustra, « Des contempteurs du corps »"
+  ],
   ["COR", "Ton corps entend tout ce que ton esprit lui dit.", ""],
   ["COR", "Bouger un peu chaque jour bat bouger beaucoup de temps en temps.", ""],
   ["COR", "Le sommeil est le premier entraînement de la journée.", ""],
@@ -101,7 +137,11 @@ const CITATIONS = [
   ["ARG", "La liberté financière se construit un petit choix à la fois.", ""],
   ["ARG", "Fixe ton prix selon la valeur que tu crées, pas selon ta peur.", ""],
   ["ARG", "L'argent suit l'attention que tu lui portes.", ""],
-  ["AMO", "Aimer, ce n'est pas se regarder l'un l'autre, c'est regarder ensemble dans la même direction.", "Saint-Exupéry, Terre des hommes, ch. VIII"],
+  [
+    "AMO",
+    "Aimer, ce n'est pas se regarder l'un l'autre, c'est regarder ensemble dans la même direction.",
+    "Saint-Exupéry, Terre des hommes, ch. VIII"
+  ],
   ["AMO", "Le cœur a ses raisons que la raison ne connaît point.", "Pascal, Pensées"],
   ["AMO", "L'amour se nourrit de petites attentions répétées.", ""],
   ["AMO", "Dis-le aujourd'hui, ne le garde pas pour plus tard.", ""],
@@ -144,7 +184,9 @@ const CITATIONS = [
 ];
 /* Un thème par jour, à tour de rôle. saut : combien de fois « Une autre » a été touché ce jour-là. */
 function citationDu(jour, saut = 0) {
-  const [a, m, j] = jour.split("-").map(Number), rang = (Date.UTC(a, m - 1, j) - Date.UTC(a, 0, 1)) / 864e5, nb = CITATIONS.length / 10;
-  const [, texte, source] = CITATIONS[rang % nb * 10 + (Math.floor(rang / nb) + saut) % 10];
+  const [a, m, j] = jour.split("-").map(Number),
+    rang = (Date.UTC(a, m - 1, j) - Date.UTC(a, 0, 1)) / 864e5,
+    nb = CITATIONS.length / 10;
+  const [, texte, source] = CITATIONS[(rang % nb) * 10 + ((Math.floor(rang / nb) + saut) % 10)];
   return { texte, source: source || "Création" };
 }
