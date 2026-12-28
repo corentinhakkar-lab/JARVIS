@@ -29,6 +29,10 @@ header{position:sticky;top:0;z-index:30}
 .col{position:relative;border-left:1px solid var(--ligne);background:linear-gradient(color-mix(in srgb,var(--ligne) 55%,transparent) 1px,transparent 1px) 0 0/100% 36px}.nl{position:absolute;inset-inline:0;height:2px;background:var(--or);z-index:2}
 .ev{position:absolute;border-radius:8px;padding:2px 7px;font-size:13px;font-weight:600;line-height:1.25;background:var(--ligne);overflow:hidden;cursor:pointer}.ev.x{background:color-mix(in srgb,var(--or) 26%,var(--carte))}.ev.d{opacity:.5;text-decoration:line-through}.ev small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
 .ad{display:grid;gap:3px;margin-top:4px}.ad span{font-size:13px;font-weight:600;background:color-mix(in srgb,var(--or) 26%,var(--carte));border-radius:6px;padding:2px 6px;margin:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:var(--texte);text-align:left}
+/* Glisser un événement : le vrai pâlit, son double montre où il va tomber. */
+.wg :is(.ev,.ad span){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.wg .pris{opacity:.3}.gliss,.gliss *{cursor:grabbing!important}.gliss .wk{scroll-snap-type:none}
+.wg .dbl{z-index:5;pointer-events:none;outline:2px solid var(--or);background:color-mix(in srgb,var(--or) 38%,var(--carte));box-shadow:0 6px 18px #0008}.wg .dbl small{color:var(--texte)}.dh .dbl{display:block;position:static;margin:3px 3px 0;text-align:left;white-space:nowrap;text-overflow:ellipsis}
+#ts button{margin-left:10px;padding:4px 6px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}#ts.agir{pointer-events:auto}
 /* Année et Shugyo */
 .word{font:600 60px/1.1 var(--titre);width:100%;min-height:0;background:none;border:0;padding:0;white-space:nowrap}
 .rt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px 28px}.rt .r>span{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;margin-bottom:6px}.rt .r>span b{font:600 20px/1 var(--titre);color:var(--texte)}.rt .row{flex-wrap:nowrap}.nt2{margin-top:6px}.nt2 .tag{margin-right:6px}
@@ -114,9 +118,9 @@ function vw(){const T=td(),d0=ad(T,wo*7),ds=[0,1,2,3,4,5,6].map(i=>ad(d0,i)),a=P
  const tl=data.map(x=>{const L=lay(x.tm.map(e=>{const[h,m]=e.time.split(':').map(Number),st=h*60+m;return{s:st,e:st+Math.max(e.dur||60,40),ev:e}}));
   const evs=L.map(o=>{const e=o.ev,y=(o.s/60-s0)*36;return y<0||y>HH*36?'':`<div class="ev ${e.done[x.d]?'d':''} ${e.rep===null?'x':''}" style="top:${y}px;height:${Math.max(24,(e.dur||60)*.6)}px;left:calc(3px + (100% - 6px)*${o.l}/${o.n});right:auto;width:calc((100% - 6px)/${o.n} - 2px)" data-a="evedit:${e.id}:${x.d}">${E(e.t)}<small>${e.time}${e.rep!==null?' ↻':''}</small></div>`}).join('');
   const nl=x.d===T&&nw.getHours()>=s0&&nw.getHours()<=s1?`<div class="nl" style="top:${(nw.getHours()-s0+nw.getMinutes()/60)*36}px"></div>`:'';
-  return `<div class="col" style="height:${HH*36}px">${nl}${evs}</div>`});
+  return `<div class="col" data-j="${x.d}" style="height:${HH*36}px">${nl}${evs}</div>`});
  return `<div class="panel"><div class="row sp"><h3>${a.getDate()}${a.getMonth()===b.getMonth()?'':' '+MS[a.getMonth()]} au ${b.getDate()} ${MS[b.getMonth()]}</h3><div class="row"><button class="pm" data-a="wk:-1" aria-label="Semaine précédente">‹</button><button class="b sm" data-a="wk:0">Aujourd’hui</button><button class="pm" data-a="wk:1" aria-label="Semaine suivante">›</button></div></div><div style="margin:14px 0">${capt('Dentiste mardi 16h',CH.slice(0,3))}<button class="b sm" style="margin-top:10px" data-a="cal">Calendrier et santé du téléphone</button></div>
- <div class="wk"><div class="wg"><div class="sk"></div>${data.map(x=>`<div class="dh ${x.d===T?'t':''}">${JS[wd(P(x.d))]}<b>${P(x.d).getDate()}</b>${x.fl.length?`<div class="ad">${x.fl.map(e=>`<span data-a="evedit:${e.id}:${x.d}" style="${e.done[x.d]?'opacity:.45;text-decoration:line-through':''}">${E(e.t)}</span>`).join('')}</div>`:''}</div>`).join('')}<div class="sk">${Array.from({length:HH},(_,i)=>`<div class="hc">${i+s0}h</div>`).join('')}</div>${tl.join('')}</div></div></div>`}
+ <div class="wk"><div class="wg" data-h0="${s0}"><div class="sk"></div>${data.map(x=>`<div class="dh ${x.d===T?'t':''}" data-j="${x.d}">${JS[wd(P(x.d))]}<b>${P(x.d).getDate()}</b>${x.fl.length?`<div class="ad">${x.fl.map(e=>`<span data-a="evedit:${e.id}:${x.d}" style="${e.done[x.d]?'opacity:.45;text-decoration:line-through':''}">${E(e.t)}</span>`).join('')}</div>`:''}</div>`).join('')}<div class="sk">${Array.from({length:HH},(_,i)=>`<div class="hc">${i+s0}h</div>`).join('')}</div>${tl.join('')}</div></div><p class="sub">${matchMedia('(pointer:coarse)').matches?'Pour déplacer un événement, garde le doigt dessus un instant, puis fais-le glisser.':'Pour déplacer un événement, fais-le glisser.'} Tout en haut, sous la date, il dure toute la journée.</p></div>`}
 function vn(){if(ns>=S.notes.length)ns=0;const n=S.notes[ns];
  return `<div class="nt"><div class="panel"><button class="b p" data-a="nn">Nouvelle note</button>${S.notes.map((x,i)=>`<div class="ni ${i===ns?'on':''}" data-a="ns:${i}">${E(x.t)||'Sans titre'}</div>`).join('')}</div><div class="panel">${n?`<input data-i="nt" value="${n.t.replace(/"/g,'&quot;')}" placeholder="Titre" aria-label="Titre"><textarea data-i="nb" aria-label="Texte" placeholder="Écris ici…">${E(n.b)}</textarea><div class="row sp" style="margin-top:10px"><span class="sub">Enregistré automatiquement</span><button class="b" data-a="nd">Supprimer</button></div>`:'<p class="sub">Aucune note.</p>'}</div></div>`}
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -208,7 +212,8 @@ function vsc(){const n=sgn(td()),cp=sgph(n),pv=PIL.map(p=>S.sg.w[p[0]]),low=PIL[
  <div class="panel"><div class="tete"><h3>Roue des 4 piliers</h3></div>${radar(pv,300,PIL.map(p=>p[1]))}<div class="sub">Pilier le plus bas en ce moment : <b style="color:var(--texte)">${low}</b>. Commence par là.</div></div>
  <div class="panel w2"><div class="tete"><h3>Chaque pilier, de 1 à 10</h3></div><div class="rt">${PIL.map(([k,l,col])=>{const r=sgRate(k);return `<div class="r"><span style="color:${col}">${l}<b>${S.sg.w[k]}</b></span><div class="row"><button class="pm" aria-label="Baisser" data-a="sgp:${k}:-1">−</button><div class="seg">${Array.from({length:10},(_,i)=>`<i class="${i<S.sg.w[k]?'on':''}" data-a="sgwh:${k}:${i+1}"></i>`).join('')}</div><button class="pm" aria-label="Monter" data-a="sgp:${k}:1">+</button></div><div class="sub nt2">${r==null?'Pas encore de données':'Engagements tenus sur 14 j : '+Math.round(r*100)+' %'} · ${SGE.filter(x=>x[2]===k).map(x=>x[0]).join(', ')}</div></div>`}).join('')}</div></div></div>`}
 function vsr(){return `<div class="g"><div class="panel w2"><div class="tete"><h3>Mes 7 règles</h3></div><ol class="rl">${SGR.map(x=>`<li>${E(x)}</li>`).join('')}</ol></div><div class="panel"><div class="tete"><h3>Mon code personnel</h3></div>${SGC.map((x,i)=>`<p class="lat"${i===SGC.length-1?' style="color:var(--or2)"':''}>${E(x[0])}</p>${x[1]?`<p class="sub">${E(x[1])}</p>`:''}`).join('')}</div><div class="panel w0"><div class="tete"><h3>Les 6 épreuves</h3></div><div class="g">${SGEP.map(x=>`<div><b>${E(x[0])}</b><div class="sub">${E(x[1])}</div></div>`).join('')}</div></div></div>`}
-function draw(an){$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k||tab==='n'&&k==='o'?'on':''}" data-a="tab:${k}">${l}</button>`).join('');
+let DG=null; // l'événement tenu en ce moment : pas de nouvel affichage pendant le geste
+function draw(an){if(DG&&DG.on)return;$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k||tab==='n'&&k==='o'?'on':''}" data-a="tab:${k}">${l}</button>`).join('');
  const qa=tab==='q',sa=tab==='s',ja=tab==='o'||tab==='n',v=$('#v'),st=$('#st');document.body.classList.toggle('sq',qa||sa||ja);$('#sub').hidden=!(qa||sa||ja);st.classList.toggle('on',qa);v.style.display=qa?'none':'';
  const f0=$('#f-q');
  if(qa){const f=ensure('q');f.classList.add('on');subnav()}
@@ -240,6 +245,39 @@ function evSave(){const t=$('#ef-t').value.trim(),dt=$('#ef-d').value,hh=$('#ef-
  else{v={id:Date.now(),t,date:dt,time:hh,dur:du,rep,...jm,done:{}};S.ev.push(v);toast('Ajouté : '+t+' · '+(rep!==null?'récurrent':P(dt).getDate()+' '+MS[P(dt).getMonth()])+(hh?' · '+hh:''));const c=$('[data-e=cap]');if(c)c.value=''}
  if(tab==='w'){const df=Math.round((P(dt)-P(td()))/864e5);if(df<wo*7||df>wo*7+6)wo=Math.floor(df/7)}
  const c=$('#ef-c');if(c&&!(EVC&&EVC.id))S.calA=c.checked;ov('');save();draw();if(c&&c.checked)envoyerCal([v],S.calR??'30')}
+
+/* ---- Glisser un événement dans la semaine ---- */
+/* Souris : dès qu'elle bouge. Doigt : après un appui d'un tiers de seconde, pour que défiler reste possible. Par quarts d'heure. */
+const dJ=d=>JF[wd(P(d))].toLowerCase()+' '+P(d).getDate()+' '+ML[P(d).getMonth()],dQ=(d,h)=>dJ(d)+(h?' à '+h:', toute la journée');
+function glDebut(){const g=DG;g.on=1;clearTimeout(g.tm);getSelection()?.removeAllRanges();g.el.classList.add('pris');document.body.classList.add('gliss');g.dbl=document.createElement('div');g.dbl.className='ev dbl';g.wk=$('.wk');glBouge();glDefile()}
+function glBouge(){const g=DG,wg=$('.wg');if(!wg)return;const C=[...wg.querySelectorAll('.col')],b0=C[0].getBoundingClientRect(),bord=g.wk.getBoundingClientRect(),x=Math.min(bord.right-2,Math.max(bord.left+46,g.x)),c=C.find(c=>{const b=c.getBoundingClientRect();return x>=b.left&&x<b.right})||(x<b0.left?C[0]:C[6]),d=c.dataset.j,e=g.e;
+ if(g.y<b0.top){g.vers={d,h:''};g.dbl.style.cssText='';g.dbl.textContent=e.t;const t=wg.querySelector('.dh[data-j="'+d+'"]');if(g.dbl.parentNode!==t)t.append(g.dbl);return}
+ const h0=+wg.dataset.h0,max=Math.min(1425-h0*60,b0.height/36*60-15),mn=h0*60+Math.min(max,Math.max(0,Math.round((g.y-g.dy-b0.top)/9)*15)),h=pad(Math.floor(mn/60))+':'+pad(mn%60);
+ g.vers={d,h};g.dbl.style.cssText='top:'+(mn/60-h0)*36+'px;height:'+Math.max(36,(e.dur||60)*.6)+'px;left:3px;right:3px';g.dbl.innerHTML=E(e.t)+'<small>'+h+'</small>';if(g.dbl.parentNode!==c)c.append(g.dbl)}
+/* Près d'un bord, la semaine ou la page avance toute seule. */
+function glDefile(){const g=DG;if(!g||!g.on)return;const b=g.wk.getBoundingClientRect(),v=(a,z)=>a<z?-Math.ceil((z-a)/6):0,dx=v(g.x,b.left+74)-v(b.right-g.x,34),dy=v(g.y,innerHeight<500?70:90)-v(innerHeight-g.y,60);
+ if(dx||dy){const a=[g.wk.scrollLeft,scrollY];g.wk.scrollLeft+=Math.max(-9,Math.min(9,dx));scrollBy(0,Math.max(-9,Math.min(9,dy)));if(a[0]!==g.wk.scrollLeft||a[1]!==scrollY)glBouge()}requestAnimationFrame(glDefile)}
+function glFin(ok){const g=DG;DG=null;if(!g)return;clearTimeout(g.tm);if(!g.on)return;g.el.classList.remove('pris');g.dbl.remove();document.body.classList.remove('gliss');glClic=Date.now();const v=g.vers;
+ if(!ok||!v||v.d===g.d&&v.h===(g.e.time||''))return;const e=S.ev.find(x=>x.id===g.e.id);if(!e)return;
+ if(e.rep===null)return glPoser(e,g.d,v,false);
+ const serie=!(e.rep==='d'&&v.d!==g.d);GLA={e,d:g.d,v};
+ ov(`<div class="panel ef"><div class="tete"><h3>Déplacer « ${E(e.t)} »</h3><button class="icobtn nu" data-a="close" aria-label="Fermer">✕</button></div><p>Cet événement se répète. Vers ${dQ(v.d,v.h)} :</p><button class="b p" data-gl="1">Seulement celui du ${dJ(g.d)}</button>${serie?'<button class="b" data-gl="2">Toute la série</button>':''}<button class="b" data-a="close">Ne rien changer</button></div>`)}
+let glClic=0,GLA=null;
+function glPoser(e,d,v,serie){const avant=JSON.stringify(S.ev),gauche=$('.wk')?.scrollLeft||0;
+ if(e.rep!==null&&!serie){(e.sauf=e.sauf||{})[d]=1;let id=Date.now();while(S.ev.some(x=>x.id===id))id++;S.ev.push({id,t:e.t,date:v.d,time:v.h,dur:e.dur||60,rep:null,done:e.done[d]?{[v.d]:true}:{}})}
+ else{if(v.d!==d){const borne=(a,m,j)=>{const n=new Date(a,m,0).getDate();if(j>n)e.jm=j;return a+'-'+pad(m)+'-'+pad(Math.min(j,n))},[a,m]=e.date.split('-').map(Number),[,vm,vj]=v.d.split('-').map(Number);delete e.jm;delete e.sauf;
+   if(e.rep===null){e.date=v.d;if(e.done[d]){delete e.done[d];e.done[v.d]=true}}else if(typeof e.rep==='number'){e.date=ad(e.date,Math.round((P(v.d)-P(d))/864e5));e.rep=wd(P(v.d))}else if(e.rep==='m')e.date=borne(a,m,vj);else if(e.rep==='y')e.date=borne(a,vm,vj)}
+  e.time=v.h}
+ const refaire=()=>{save();draw();const w=$('.wk');if(w)w.scrollLeft=gauche};refaire();
+ toast(e.t+' : '+dQ(v.d,v.h)+(e.src?'. À changer aussi dans ton calendrier.':''));const t=$('#ts'),b=document.createElement('button');b.type='button';b.textContent='Annuler';b.onclick=()=>{S.ev=JSON.parse(avant);refaire();toast('Remis comme avant')};t.append(b);t.className='s agir';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',6000)}
+document.addEventListener('pointerdown',ev=>{if(DG){glFin(false);return}if(tab!=='w'||ev.button||!ev.isPrimary)return;const el=ev.target.closest('.wg [data-a^="evedit:"]');if(!el)return;const[,id,d]=el.dataset.a.split(':'),e=S.ev.find(x=>x.id==id);if(!e)return;
+ DG={e,d,el,x:ev.clientX,y:ev.clientY,x0:ev.clientX,y0:ev.clientY,dy:e.time?ev.clientY-el.getBoundingClientRect().top:12,doigt:ev.pointerType!=='mouse',id:ev.pointerId};if(DG.doigt)DG.tm=setTimeout(()=>{if(DG)glDebut()},330)});
+document.addEventListener('pointermove',ev=>{const g=DG;if(!g||ev.pointerId!==g.id)return;g.x=ev.clientX;g.y=ev.clientY;if(g.on)return glBouge();const l=Math.hypot(g.x-g.x0,g.y-g.y0);if(g.doigt){if(l>10)glFin(false)}else if(l>5)glDebut()});
+document.addEventListener('pointerup',ev=>{if(DG&&ev.pointerId===DG.id)glFin(true)});
+document.addEventListener('pointercancel',ev=>{if(DG&&ev.pointerId===DG.id)glFin(false)});addEventListener('blur',()=>glFin(false));
+document.addEventListener('touchmove',ev=>{if(DG&&DG.on&&ev.cancelable)ev.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',ev=>{if(DG)ev.preventDefault()});document.addEventListener('dragstart',ev=>{if(DG)ev.preventDefault()});document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&DG)glFin(false)});
+document.addEventListener('click',ev=>{if(Date.now()-glClic<90){glClic=0;ev.stopPropagation();ev.preventDefault();return}const b=ev.target.closest?.('[data-gl]');if(b&&GLA){const g=GLA;GLA=null;ov('');glPoser(g.e,g.d,g.v,b.dataset.gl==='2')}},true); // lâcher un événement n'ouvre pas sa fiche
 
 /* ---- Top 3 persistant : reste tant que non cochée, la suivante monte ---- */
 const PT=new Map();
