@@ -76,7 +76,7 @@ document.addEventListener("click", async e => {
   else if ("liens" in d) ouvrirLiens();
   else if ("bienvenue" in d) {
     aller("accueil");
-    accueillir();
+    accueillir(true);
   } else if (d.i) demander(IDEES[d.i][1]);
   else if ("o" in d) valider(d.m, d.c, !!d.o);
   else if (d.lire) {

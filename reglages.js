@@ -231,8 +231,8 @@ const REGL = {
     n: "Mode discret",
     d: "Floute les montants sur l'accueil, dans les bilans et dans la conversation. Tes applis les montrent toujours."
   },
-  sons: { t: "oui", n: "Sons", d: "Quêtes, séances, finances et alarme de repos." },
-  bienvenue: { t: "oui", n: "Bienvenue du jour", d: "Une courte animation à la première ouverture de la journée." },
+  sons: { t: "oui", n: "Sons", d: "Quêtes, séances, finances, alarme de repos et bienvenue du jour." },
+  bienvenue: { t: "oui", n: "Bienvenue du jour", d: "Le réacteur s'allume à la première ouverture de la journée." },
   voix_nom: {
     t: "choix",
     n: "Voix",

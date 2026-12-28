@@ -1587,7 +1587,7 @@ dialog > div {
   cursor: pointer;
   touch-action: none;
   /* Secours : si un script manque, le voile se retire seul. */
-  animation: bv-secours 0s 9s forwards;
+  animation: bv-secours 0s 12s forwards;
 }
 .accueillir #bienvenue {
   display: grid;
@@ -1613,6 +1613,10 @@ dialog > div {
   width: 100%;
   height: 100%;
   opacity: 0;
+}
+#bv-coeur > .bv-g {
+  fill: var(--or);
+  opacity: 0.13;
 }
 .bv-b {
   fill: var(--or);
@@ -1642,6 +1646,7 @@ dialog > div {
   border-radius: 50%;
 }
 #bv-mots {
+  grid-area: 2/1;
   position: relative;
   display: grid;
   gap: 6px;
@@ -1679,6 +1684,19 @@ dialog > div {
 #bv-mots > *,
 #bv-p {
   opacity: 0;
+}
+.bv-pret #bv-p {
+  grid-area: 2/1;
+  position: relative;
+  inset: auto;
+  color: var(--texte);
+  font-size: 17px;
+  animation: bv-souffle 1.8s ease-in-out infinite;
+}
+.bv-pret #bv-coeur > .bv-g {
+  --bas: 0.12;
+  --haut: 0.3;
+  animation: bv-souffle 1.8s ease-in-out infinite;
 }
 .bv-joue .bv-b {
   animation: bv-bobine 0.55s calc(0.15s + var(--i) * 0.13s) cubic-bezier(0.2, 0.8, 0.3, 1) both;
@@ -1723,6 +1741,15 @@ dialog > div {
   to {
     opacity: 0.9;
     transform: none;
+  }
+}
+@keyframes bv-souffle {
+  0%,
+  to {
+    opacity: var(--bas, 0.55);
+  }
+  50% {
+    opacity: var(--haut, 1);
   }
 }
 @keyframes bv-tour {
