@@ -373,6 +373,49 @@ header {
   grid-template-rows: repeat(7, 1fr);
   gap: 3px;
 }
+.hm {
+  cursor: pointer;
+}
+#jc-e {
+  white-space: nowrap;
+}
+.jc-m {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.jc-m button:disabled {
+  visibility: hidden;
+}
+.jc {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 4px 0 10px;
+  text-align: center;
+}
+.jc span {
+  color: var(--mut);
+  font-size: 13px;
+}
+.jc button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--fond);
+  color: var(--texte);
+  font: inherit;
+  cursor: pointer;
+}
+.jc button[aria-pressed="true"] {
+  outline: 2px solid var(--texte);
+}
+.jc button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 .hm100 {
   display: grid;
   grid-template-columns: repeat(20, 1fr);
@@ -1159,14 +1202,16 @@ function vy() {
  }).join(
    ""
  )}</div><div class="sub">Corps, Esprit, Famille et Croissance se calculent depuis tes quêtes et Shugyo 100 ; Travail, Argent, Amour et Plaisir se notent à la main.</div></div>
- <div class="panel w0"><div class="tete"><h3>${YR} en jours</h3><span class="sub">${nl} actifs</span></div><div class="hm">${all
+ <div class="panel w0"><div class="tete"><h3>${YR} en jours</h3><span class="sub">${nl} actifs</span></div><div class="hm" data-a="hmj">${all
    .map(d => {
      if (!d) return '<i style="visibility:hidden"></i>';
      const l = lv(d),
        f = d > td();
-     return `<i class="${f ? "f" : ""} ${d === td() ? "today" : ""}" data-a="day:${d}" title="${d}" style="${l ? `background:color-mix(in srgb,var(--a) ${Math.min(100, 25 + l * 18)}%,transparent)` : ""}"></i>`;
+     return `<i class="${f ? "f" : ""} ${d === td() ? "today" : ""}" data-j="${d}" title="${d}" style="${teinte(l)}"></i>`;
    })
-   .join("")}</div></div></div>`;
+   .join(
+     ""
+   )}</div><div class="row sp" style="margin-top:12px"><span class="sub" style="flex:1 1 170px">Touche la grille pour ouvrir un jour et le corriger.</span><button class="b sm" data-a="day:${td()}">Modifier un jour</button></div></div></div>`;
 }
 const QS = [
   ["dashboard", "Statut"],
@@ -1923,24 +1968,68 @@ function daySrc(d) {
     o.push("Quête du jour validée");
   return o;
 }
+/* Le mois en grand au-dessus du jour choisi : les points de l'année sont trop petits pour un doigt. */
+let jcMois = null; // le mois affiché, s'il diffère de celui du jour ouvert
+const teinte = l => (l ? `background:color-mix(in srgb,var(--a) ${Math.min(100, 25 + l * 18)}%,transparent)` : "");
+function jcCalendrier(d) {
+  const [a, m] = (jcMois || d.slice(0, 7)).split("-").map(Number),
+    un = iso(new Date(a, m - 1, 1)),
+    n = new Date(a, m, 0).getDate(),
+    cote = k => iso(new Date(a, m - 1 + k, 1)).slice(0, 7),
+    titre = P(un).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  return `<div class="jc-m"><button class="icobtn" data-a="jcm:${cote(-1)}:${d}" aria-label="Mois précédent">‹</button><b>${E(titre.charAt(0).toUpperCase() + titre.slice(1))}</b><button class="icobtn" data-a="jcm:${cote(1)}:${d}" aria-label="Mois suivant" ${cote(1) > td().slice(0, 7) ? "disabled" : ""}>›</button></div>
+ <div class="jc">${JS.map(x => `<span>${x[0]}</span>`).join("")}${"<i></i>".repeat(wd(P(un)))}${Array.from(
+   { length: n },
+   (_, k) => {
+     const x = ad(un, k),
+       l = lv(x);
+     return `<button data-a="day:${x}" aria-pressed="${x === d}" aria-label="${E(dLong(x))}, ${l ? "actif" : "inactif"}" style="${teinte(l)}${l > 1 ? ";color:var(--fond);font-weight:600" : ""}" ${x > td() ? "disabled" : ""}>${k + 1}</button>`;
+   }
+ ).join("")}</div>`;
+}
 function dayCard(d) {
   const fut = d > td(),
     m = !!S.mark[d],
-    src = daySrc(d),
-    act = lv(d) > 0;
-  ov(`<div class="panel"><div class="tete"><h3>${E(dLong(d))}</h3><span class="sub">${fut ? "à venir" : act ? "actif" : "inactif"}</span></div>
+    O = occ(d),
+    T = (S.topLog && S.topLog[d]) || [],
+    n = sgn(d),
+    e = S.sg.d[d],
+    quete = daySrc(d).includes("Quête du jour validée"),
+    o = $("#ov"),
+    y = [o.scrollTop, o.firstElementChild?.scrollTop || 0],
+    bloc = (t, L) => (L.length ? `<h4>${t}</h4>${L.join("")}` : ""),
+    ligne = (on, act, t) =>
+      `<div class="ligne ${on ? "d" : ""}"><button class="ck2 ${on ? "on" : ""}" data-a="${act}" aria-pressed="${!!on}" aria-label="${E(t)}"></button><span class="tx" data-a="${act}" style="cursor:pointer">${E(t)}</span></div>`;
+  ov(`<div class="panel ef"><div class="tete"><h3>${E(dLong(d))}</h3><span class="sub" id="jc-e">${fut ? "à venir" : lv(d) ? "actif" : "inactif"}</span><button class="icobtn nu" data-a="close" aria-label="Fermer">✕</button></div>
+ ${jcCalendrier(d)}
  ${
    fut
-     ? '<p class="sub">Ce jour n’est pas encore passé : il ne peut pas être marqué.</p>'
-     : `
- <div class="ligne"><span class="tx"><b>${m ? "Marqué actif à la main" : "Pas de marque manuelle"}</b></span></div>
- ${src.length ? `<div class="sub" style="margin-bottom:6px">Compte aussi comme actif grâce à :</div>${src.map(s => `<div style="padding:3px 0">${E(s)}</div>`).join("")}` : '<div class="sub">Aucune autre activité enregistrée ce jour-là.</div>'}
- <div class="tete" style="margin-top:16px"><h3>Ligne de ce jour</h3></div>
- <input data-c="pline:${d}" value="${E(S.line[d] || "")}" placeholder="Qu’est-ce qui a marqué cette journée ?">
- <div class="row" style="margin-top:14px"><button class="b ${m ? "" : "p"}" data-a="dmk:${d}" style="flex:1">${m ? "Retirer la marque" : "Marquer ce jour actif"}</button><button class="b" data-a="close" style="flex:1">Fermer</button></div>
- ${m && src.length ? '<p class="sub">Retirer la marque n’enlève que ta marque manuelle : le jour reste actif tant qu’il a d’autres activités.</p>' : ""}`
+     ? '<p class="sub">Ce jour n’est pas encore passé : il ne peut pas être modifié ici.</p>'
+     : `${ligne(m, "dmk:" + d, "Jour actif, marqué à la main")}
+ <label class="sub" for="jc-l">Ligne de ce jour</label><input id="jc-l" data-c="pline:${d}" value="${E(S.line[d] || "")}" placeholder="Qu’est-ce qui a marqué cette journée ?">
+ ${bloc(
+   "Programme",
+   O.map(v => ligne(v.done[d], `jev:${v.id}:${d}`, (v.time ? v.time.replace(":", " h ") + ", " : "") + v.t))
+ )}
+ ${
+   n >= 1 && n <= 100
+     ? bloc(
+         `Shugyo, jour ${n}`,
+         SGE.map((x, i) => ligne(e && e.c[i], `jsg:${i}:${d}`, x[0]))
+       )
+     : ""
  }
- ${fut ? '<button class="b" data-a="close" style="width:100%">Fermer</button>' : ""}</div>`);
+ ${bloc(
+   "Priorités faites",
+   T.map(
+     (t, i) =>
+       `<div class="ligne"><span class="tx">${E(t)}</span><button class="icobtn nu" data-a="jtop:${i}:${d}" aria-label="Retirer ${E(t)}">✕</button></div>`
+   )
+ )}
+ ${quete ? '<p class="sub">Des quêtes de ce jour sont aussi validées. Elles se modifient dans l’onglet Quêtes.</p>' : ""}`
+ }</div>`);
+  o.scrollTop = y[0];
+  o.firstElementChild.scrollTop = y[1];
 }
 function lineHist(d, all) {
   const ks = Object.keys(S.line)
@@ -2120,9 +2209,38 @@ document.addEventListener("click", e => {
     case "mk":
       S.mark[x] = !S.mark[x];
       break;
+    case "hmj": {
+      let v = td(),
+        min = Infinity;
+      for (const i of b.querySelectorAll("[data-j]")) {
+        const c = i.getBoundingClientRect(),
+          l = Math.hypot(c.x + c.width / 2 - e.clientX, c.y + c.height / 2 - e.clientY);
+        if (l < min) [min, v] = [l, i.dataset.j];
+      }
+      jcMois = null;
+      dayCard(v > d ? d : v);
+      return;
+    }
     case "day":
+      jcMois = null;
       dayCard(x);
       return;
+    case "jcm":
+      jcMois = x;
+      dayCard(y);
+      return;
+    case "jev": {
+      const v = S.ev.find(q => q.id == x);
+      if (v) v.done[y] = !v.done[y];
+      break;
+    }
+    case "jsg":
+      if (!sgToggle(y, +x)) return;
+      break;
+    case "jtop":
+      S.topLog[y].splice(+x, 1);
+      S.topDone[y] = Math.max(0, (S.topDone[y] || 0) - 1);
+      break;
     case "dmk": {
       if (x > d) return;
       const was = !!S.mark[x];
@@ -2167,6 +2285,7 @@ document.addEventListener("click", e => {
   }
   save();
   draw();
+  if (/^j(ev|sg|top)$/.test(a)) dayCard(y);
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "Enter" || !e.target.dataset) return;
@@ -2194,6 +2313,7 @@ document.addEventListener("change", e => {
   else if (k === "pline") {
     if (v.trim()) S.line[i] = v;
     else delete S.line[i];
+    if ($("#jc-e")) $("#jc-e").textContent = lv(i) ? "actif" : "inactif";
   } else if (k === "word") S.word = v.toUpperCase();
   save();
   if (!["top", "stp", "sgms"].includes(k)) draw();
