@@ -1575,8 +1575,10 @@ function evForm(e, isNew, d) {
  ${!isNew && d ? `<label class="row"><input id="ef-x" type="checkbox" ${e.done[d] ? "checked" : ""}> Fait le ${P(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</label>` : ""}
  ${!isNew && e.rep !== null ? `<div class="sub">Événement récurrent : la modification s’applique à toute la série.</div>${d ? `<button class="b sm" data-a="evsauf:${e.id}:${d}">Retirer seulement le ${P(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</button>` : ""}` : ""}
  ${e.src ? '<div class="sub">Cet événement vient de ton calendrier. Change-le aussi là-bas, sinon la prochaine copie le remet comme avant.</div>' : `<label class="row"><input id="ef-c" type="checkbox" ${S.calA && isNew ? "checked" : ""}> Rappel sur le téléphone</label>`}
- <div class="row"><button class="b p" data-a="evsave">${isNew ? "Ajouter" : "Enregistrer"}</button>${isNew ? "" : `<button class="b danger" data-a="evdelm:${e.id}">Supprimer</button>`}</div></div>`);
+ <div class="row"><button class="b p" data-a="evsave">${isNew ? "Ajouter" : "Enregistrer"}</button>${isNew ? "" : `<button class="b danger" data-a="evdelm:${e.id}">${evBloc(e).length > 1 ? "Supprimer ce jour" : "Supprimer"}</button>`}</div>${!isNew && evBloc(e).length > 1 ? `<button class="b danger" data-a="evbloc:${e.id}">Supprimer les ${evBloc(e).length} jours</button>` : ""}</div>`);
 }
+/* Un événement copié sur plusieurs jours en fait un par jour : les voici tous. */
+const evBloc = e => (e.deb ? S.ev.filter(x => x.deb === e.deb && x.t === e.t && x.src === e.src) : [e]);
 function evSave() {
   const t = $("#ef-t").value.trim(),
     dt = $("#ef-d").value,
@@ -2089,6 +2091,17 @@ document.addEventListener("click", e => {
       const v = S.ev.find(q => q.id == x);
       if (v && confirm("Supprimer « " + v.t + " »" + (v.rep !== null ? " (toute la série)" : "") + " ?")) {
         S.ev = S.ev.filter(q => q.id != x);
+        ov("");
+        save();
+        draw();
+      }
+      return;
+    }
+    case "evbloc": {
+      const v = S.ev.find(q => q.id == x),
+        L = v ? evBloc(v) : [];
+      if (L.length && confirm(`Supprimer « ${v.t} » sur ${L.length} jours ?`)) {
+        S.ev = S.ev.filter(q => !L.includes(q));
         ov("");
         save();
         draw();

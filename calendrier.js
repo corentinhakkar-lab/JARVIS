@@ -476,15 +476,24 @@ function reprendreCal(r) {
     debut = e => (e.deb ? h(e.deb) + "00:00" : h(e.date) + (e.time || "00:00")),
     ici = h(T) + pad(D.getHours()) + ":" + pad(D.getMinutes()),
     dernier = r.E.reduce((m, e) => (debut(e) > m ? debut(e) : m), "");
+  /* Le raccourci donne aussi ce qui est en cours : une journée entière d'aujourd'hui, ou des vacances commencées et pas finies (tous leurs jours partent alors). */
+  const enCours = e =>
+    e.deb
+      ? debut(e) < ici && S.ev.some(o => o.src === e.src && o.deb === e.deb && o.t === e.t && o.date >= T)
+      : !e.time && e.date === T;
   calAvant = JSON.stringify(S.ev);
   const max = r.E.reduce((m, e) => (e.date > m ? e.date : m), ""),
     la = new Map(S.ev.filter(e => e.src).map(e => [cle(e), e]));
-  if (!r.fichier)
-    S.ev = S.ev.filter(e => {
-      const part = e.src === "raccourci" && debut(e) >= ici && debut(e) < dernier && !M.has(cle(e));
-      if (part) a.retires++;
-      return !part;
-    });
+  if (!r.fichier) {
+    const partis = new Set(
+        S.ev.filter(
+          e => e.src === "raccourci" && (debut(e) >= ici || enCours(e)) && debut(e) < dernier && !M.has(cle(e))
+        )
+      ),
+      noms = new Set([...partis].map(e => (e.deb ? e.t + "|" + e.deb : e.id))); // des vacances comptent pour un événement, pas un par jour
+    a.retires = noms.size;
+    S.ev = S.ev.filter(e => !partis.has(e));
+  }
   let id = Date.now();
   for (const [k, e] of M)
     if (la.has(k)) a.gardes++;
