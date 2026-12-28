@@ -13,7 +13,17 @@
 <link rel="stylesheet" href="commun.css">
 <link rel="stylesheet" href="jarvis.css">
 <link rel="stylesheet" href="cockpit.css">
+<script>if(navigator.standalone||matchMedia("(display-mode:standalone)").matches)document.documentElement.classList.add("installee")</script>
+<style>
+/* iPhone, écran d'accueil : iOS 26 floute le haut de la page s'il n'y trouve pas une bande fixe, pleine et opaque de plus de 10 px. */
+#bande{display:none}
+@media (max-width:999px){
+  .installee #bande{display:block;position:fixed;top:0;left:0;right:0;height:12px;background-color:var(--fond);z-index:2147483647}
+  .installee body{box-sizing:border-box;padding-top:12px}
+}
+</style>
 </head><body data-vue="accueil">
+<div id="bande" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></symbol>
   <symbol id="i-hub" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16M8.5 15l2.3 2.2 4.4-4.4"/></symbol>
