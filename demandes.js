@@ -252,6 +252,44 @@ function uneSeuleFois(t) {
 /* « loyer tous les mois », « tous les 12 mars » : une répétition au mois ou à l'année se note sans verbe. */
 const x0 = z => /\b(?:chaque|tous les|toutes les) (?:mois|an|ans|annees?)\b|\b(?:chaque|tous les) \d{1,2}(?:er)? (?:du mois|janv|fevr|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec)/.test(z) && z.split(" ").length < 14;
 const VERBES_FAITS = "(?:j'ai |on a |je viens (?:de |d'))(?:bien |enfin |deja |juste )?";
+/* ============ Plusieurs rendez-vous dans une phrase ============ */
+/* « Kiné mardi 5 janvier 12h et vendredi 8 janvier à 12h » : une phrase complète par rendez-vous, ou null s'il n'y en a qu'un.
+   On ne coupe à « et », « puis » ou une virgule que si chaque morceau a son jour ou son heure : « dîner avec Paul et Marie vendredi 20h » reste entier.
+   Ce qui manque à un morceau (titre, jour, heure, mois) vient de ses voisins. */
+const plusieursRdv = (() => {
+  const JR = "(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)s?", MO = "(?:janv(?:ier)?|fevr?(?:ier)?|mars|avr(?:il)?|mai|juin|juil(?:let)?|aout|sept(?:embre)?|oct(?:obre)?|nov(?:embre)?|dec(?:embre)?)\\b\\.?(?: \\d{4}\\b)?";
+  const HE = "\\d{1,2} ?(?:heures?|h|:)(?: ?\\d{2})?(?![a-z0-9])", X = (r, f = "") => new RegExp("(?<![a-z0-9'-])" + r, f);
+  const HEURE = [X(`de ${HE} ?(?:a|-|jusqu'a) ?${HE}`), X(`${HE} ?- ?${HE}`), X(`(?:a |vers )?(?:${HE}|midi\\b)`)], DUREE = X("pour \\d+ ?(?:minutes?|min|mn|heures?|h)(?: ?\\d{2})?(?![a-z0-9])");
+  const DATE = [X(`(?:(?:tous les|chaque|le|les|ce) )?(?:${JR} )?(?:le )?\\d{1,2}(?:er)? ${MO}`), X(`(?:(?:le|les) )?(?:${JR} )?\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?(?![0-9])`), X(`(?:(?:le|les) )?${JR} \\d{1,2}(?:er)?(?![a-z0-9:€])(?! ?(?:h|heures?|euros?|€)\\b)`), X(`(?:(?:tous les|chaque|le|les|ce) )?${JR}(?: prochaine?| en huit)?(?![a-z0-9])`), X("(?:apres-demain|demain|aujourd'hui)(?: (?:matin|midi|soir))?(?![a-z0-9])"), X("dans \\d+ (?:jours?|semaines?)(?![a-z0-9])")];
+  const NU = /^(.*?)(?:(?:^|\s)(?:le |les )?)(\d{1,2}(?:er)?)$/;
+  const lire = m => {
+    let z = plat1(m).replace(/’/g, "'"), t = m; const prend = L => { for (const r of [L].flat()) { const x = z.match(r); if (x) { const v = t.slice(x.index, x.index + x[0].length).trim(), vide = " ".repeat(x[0].length); t = t.slice(0, x.index) + vide + t.slice(x.index + x[0].length); z = z.slice(0, x.index) + vide + z.slice(x.index + x[0].length); return v } } return "" };
+    const dur = prend(DUREE), d = prend(DATE), h = prend(HEURE);
+    let titre = t.replace(/\s+/g, " ").trim(); for (let a = ""; a !== titre;) { a = titre; titre = titre.replace(/^(?:à|a|le|les|de|aussi|encore|ensuite|un autre|une autre|[,:;-])(?:\s+|$)/i, "").replace(/(?:^|\s+)(?:à|a|le|les|de|aussi|encore|également|[,:;-])$/i, "").replace(/[ ,:;]+$/, "").trim() }
+    return { titre, d, h, dur };
+  };
+  return phrase => {
+    const brut = phrase.replace(/\s+/g, " ").trim(), M = brut.split(/\s*[,;]\s*(?:et |puis |ensuite )?\s*|\s+(?:et(?: puis)?|puis|ainsi que|&)\s+/i).filter(Boolean); if (M.length < 2 || M.length > 12 || RARE.test(plat1(brut))) return null;
+    const L = M.map(lire);
+    /* « mardi 5 et vendredi 8 janvier », « les 5, 8 et 12 janvier » : le mois vient du morceau suivant. */
+    const moisDe = d => plat1(d).match(new RegExp(`\\d{1,2}(?:er)? (${MO})`))?.[1] || ""; let mois = "";
+    for (let i = L.length - 1; i >= 0; i--) {
+      const x = L[i], a = moisDe(x.d); if (a) { mois = a; continue }
+      if (!mois) continue; if (/[a-z] \d{1,2}(?:er)?$/i.test(x.d)) { x.d += " " + mois; continue }
+      const n = !x.d && x.titre.match(NU); if (n && +n[2].replace("er", "") <= 31) { x.titre = n[1].replace(/\s+(?:le|les)$/i, "").trim(); x.d = n[2] + " " + mois; continue }
+      mois = "";
+    }
+    if (L.some(x => !x.d && !x.h)) return null;
+    const suit = i => !L[i].titre; // même titre que le précédent
+    if (!L[0].titre) { const k = L.find(x => x.titre); if (!k) return null; const seul = L.filter(x => x.titre).length === 1; if (!seul) return null; L[0].titre = k.titre; if (k !== L[0]) k.titre = "" }
+    const groupe = L.map(() => 0); for (let i = 1; i < L.length; i++) groupe[i] = groupe[i - 1] + (suit(i) ? 0 : 1);
+    for (let i = 1; i < L.length; i++) { if (suit(i)) L[i].titre = L[i - 1].titre; if (!L[i].d) L[i].d = L[i - 1].d; else { const r = plat1(L[i - 1].d).match(/^(?:tous les|chaque) /); if (r && groupe[i] === groupe[i - 1] && new RegExp(`^${JR}$`).test(plat1(L[i].d))) L[i].d = r[0] + L[i].d } }
+    for (const c of ["h", "dur"]) { for (let i = L.length - 2; i >= 0; i--) if (!L[i][c] && groupe[i] === groupe[i + 1]) L[i][c] = L[i + 1][c]; for (let i = 1; i < L.length; i++) if (!L[i][c] && groupe[i] === groupe[i - 1]) L[i][c] = L[i - 1][c] }
+    if (L.some(x => !x.d)) return null;
+    const R = [...new Set(L.map(x => [x.titre, x.d, x.h, x.dur].filter(Boolean).join(" ")))]; return R.length > 1 ? R.map((t, i) => ({ t, h: !!L[i].h })) : null;
+  };
+})();
+
 async function comprendre(q0, lot) {
   const q = q0.normalize("NFC").replace(/[’`]/g, "'").replace(/\s+/g, " ").trim().replace(/^(?:ok |dis |hey |salut |bonjour )?(?:jarvis)[ ,:]+/i, ""), s = plat1(q), nu1 = s.replace(/[ ?.!]+$/, ""); let m;
   { const c = await cockpitDit(s, lot); if (c !== null) return c }
@@ -385,7 +423,13 @@ async function comprendre(q0, lot) {
   /* --- À faire et rendez-vous --- */
   const T = s.match(/^(?:(?:ajoute|note)(?: (?:a|dans|sur) (?:ma |la )?(?:liste|a faire))?|rappelle[- ]moi(?: (?:de|d'|qu'il faut|que je dois))?|pense[- ]?bete|(?:il )?faut (?:que je |penser a )?|je dois (?:penser a )?|n'oublie pas (?:de |d')?|(?:a|chose a) faire)\s*:?\s*(.+)$/), aVenir = !question && !/^(?:j'ai|je |on |il |elle |tu |nous |vous |ils |c'est|ce |ca |si |quand|pourquoi|merci|resume|propose|explique|ecris|cherche|trouve|planifie|organise)/.test(s);
   if (T || aVenir) {
-    const brut0 = (T ? fin1(q, T, 1) : q).replace(/^(?:de |d')/i, "").replace(/\s+(?:à|a|dans|sur) (?:la |ma )?(?:liste|liste à faire)$/i, "").replace(/[.!]+$/, ""), { t: brut, une } = uneSeuleFois(brut0), z = plat1(brut), heure = /\b\d{1,2} ?(?:h|heures?|:\d\d)|\bmidi\b/.test(z), date = jourDit(z) !== null || /\b\d{1,2}(?:er)? (?:janv|fevr|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec)|\b\d{1,2}\/\d{1,2}\b|\bdans \d+ (?:jours?|semaines?)\b/.test(z), repete = /\b(?:tous les|toutes les|chaque)\b/.test(z);
+    const brut0 = (T ? fin1(q, T, 1) : q).replace(/^(?:de |d')/i, "").replace(/\s+(?:à|a|dans|sur) (?:la |ma )?(?:liste|liste à faire)$/i, "").replace(/[.!]+$/, "");
+    const LR = plusieursRdv(brut0), RD = /^(?:r(?:en)?dez-vous|rdv|reunion|anniversaire|visite|dentiste|medecin|coiffeur|kine)\b/;
+    if (LR && LR.every(x => x.h || RD.test(plat1(x.t)))) {
+      const F = []; for (const { t: un } of LR) { const x = await agir("hub", "comprendre", un), t = majus(sansDate(un) || x.t?.trim() || un); await faire(() => agir("hub", "evenement", { ...x, t }), lot); const l = `${t}, ${x.date === jour() ? "aujourd'hui" : long(x.date)}${x.time ? " à " + x.time : ""}${x.rep != null ? ", " + repCourt(x.rep) : ""}`; lot.L.push(l); F.push(l) }
+      return `${F.length} rendez-vous ajoutés à ton programme :\n` + F.map(l => "- " + l).join("\n") + (/^(?:rappelle|n'oublie pas)/.test(s) ? "\n\nJe ne sonne pas : pour une alerte, passe par le calendrier du téléphone." : "");
+    }
+    const { t: brut, une } = uneSeuleFois(brut0), z = plat1(brut), heure = /\b\d{1,2} ?(?:h|heures?|:\d\d)|\bmidi\b/.test(z), date = jourDit(z) !== null || /\b\d{1,2}(?:er)? (?:janv|fevr|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec)|\b\d{1,2}\/\d{1,2}\b|\bdans \d+ (?:jours?|semaines?)\b/.test(z), repete = /\b(?:tous les|toutes les|chaque)\b/.test(z);
     const rappel = /^(?:rappelle|n'oublie pas)/.test(s), rdv = /^(?:r(?:en)?dez-vous|rdv|reunion|anniversaire|visite|dentiste|medecin|coiffeur|kine)\b/.test(z) || /^(?:ajoute|note)\b/.test(s) && date;
     const inf = date && /^(?:deplacer|decaler|reporter|avancer|corriger|modifier|changer|remplacer|supprimer|effacer|enlever|retirer|annuler) /.test(z); // « retirer le colis demain » : une chose à faire
     let seule = une; if (T || inf || seule && date || repete && x0(z) || heure && (date || repete || z.split(" ").length < 6) || rdv && date) {

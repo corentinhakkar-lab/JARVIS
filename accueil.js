@@ -144,7 +144,7 @@ $("#v-accueil").addEventListener("click", e => {
   else if ("cloture" in d) { ouvrir("quetes", "week"); agir("quetes", "cloturer").catch(x => avis(x.message)) }
 });
 const formu = (id, champ, fn) => $(id).addEventListener("submit", async e => { e.preventDefault(); const c = $(champ), v = c.value.trim(); if (v && await fn(v) !== null) c.value = "" });
-formu("#f-ev", "#ev", v => geste(async () => { const x = await agir("hub", "comprendre", v); if (!x.t?.trim()) x.t = v; await agir("hub", "evenement", x); return x }, x => `Ajouté : ${x.t}, ${x.date === jour() ? "aujourd'hui" : long(x.date)}${x.time ? " à " + x.time : ""}${x.rep != null ? ", " + repCourt(x.rep) : ""}.`));
+formu("#f-ev", "#ev", v => geste(async () => { const F = []; for (const p of plusieursRdv(v)?.map(x => x.t) || [v]) { const x = await agir("hub", "comprendre", p); if (!x.t?.trim()) x.t = p; await agir("hub", "evenement", x); F.push(x) } return F }, F => `Ajouté : ${F.map(x => `${x.t}, ${x.date === jour() ? "aujourd'hui" : long(x.date)}${x.time ? " à " + x.time : ""}${x.rep != null ? ", " + repCourt(x.rep) : ""}`).join(" ; ")}.`));
 formu("#f-pri", "#pri", v => geste(() => agir("hub", "ajouterPriorite", v)));
 formu("#f-poids", "#poids", v => geste(() => agir("train", "peser", nombre(v)), r => `Noté : ${N1.format(r.kg)} kg, tendance ${N1.format(r.tendance)} kg.`));
 formu("#f-art", "#art", v => geste(() => { const m = v.match(/^(\d{1,2})\s+(.+)/); return agir("courses", "ajouter", m ? m[2] : v, m ? +m[1] : 1) }, r => "Ajouté à la liste : " + r + "."));

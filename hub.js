@@ -3,7 +3,7 @@
   const fini = () => { save(); draw() }, ev = id => { const e = S.ev.find(e => String(e.id) === String(id)); if (!e) throw new Error("Événement introuvable."); return e };
   const jourOk = v => { if (!/^\d{4}-\d\d-\d\d$/.test(v) || iso(P(v)) !== v) throw new Error("Choisis une date."); return v };
   pont.offrir({
-    evenement({ t, date, time = "", dur = 60, rep = null, jm }) { S.ev.push({ id: Date.now(), t, date, time, dur, rep, ...(jm && { jm }), done: {} }); fini(); return t },
+    evenement({ t, date, time = "", dur = 60, rep = null, jm }) { let id = Date.now(); while (S.ev.some(e => e.id === id)) id++; S.ev.push({ id, t, date, time, dur, rep, ...(jm && { jm }), done: {} }); fini(); return t },
     /* x : ce qui change (t, date, time, dur, rep). fois : une date, pour ne changer que ce jour-là d'une série ; le reste de la série ne bouge pas. */
     changerEvenement(id, x, fois = "") {
       const e = ev(id); if ("date" in x) jourOk(x.date);
