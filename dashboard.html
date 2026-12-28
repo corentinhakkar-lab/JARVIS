@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SYSTÈME">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="../commun.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="commun.css">
 <style>
 /* Journée : ce que commun.css ne sait pas faire. */
 :root{--a:var(--or);--h:49px}.sq{--h:105px}
@@ -296,4 +296,4 @@ document.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;c
 document.addEventListener('input',e=>{const i=e.target.dataset.i;if(!i)return;if(i==='sgn'){sge(sgd()).n=e.target.value;save();return}if(i==='wd'){S.word=e.target.value.toUpperCase();save();fit();return}S.notes[ns][i==='nt'?'t':'b']=e.target.value;S.notes[ns].u=Date.now();save()});
 addEventListener('keydown',e=>{if(e.key==='Escape')ov('')});sgBoot();draw(1);setTimeout(()=>ensure('q'),300);setInterval(syncSub,700);
 
-</script><script src="calendrier.js"></script><script src="sante.js"></script><script src="actions/hub.js"></script></body></html>
+</script><script src="calendrier.js"></script><script src="sante.js"></script><script src="hub.js"></script></body></html>

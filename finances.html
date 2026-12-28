@@ -13,7 +13,7 @@
 <meta name="claude:search" content="Application de suivi de budget personnel au thème sombre, façon jeu vidéo à rangs. On y saisit revenus, dépenses et versements d'épargne, puis on suit le solde du mois, un fonds d'urgence, des prévisions, un plan d'action et le patrimoine net. Aussi appelé tracker de finances, gestionnaire de budget ou carnet de comptes.">
 <!-- polices chargées sans bloquer l'affichage (repli système en attendant) -->
 <noscript></noscript>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="../commun.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="commun.css">
 <style>
 /* Argent : ce que commun.css ne sait pas faire. */
 .solde{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:0 2px 12px;color:var(--mut);font-size:15px}.solde b{color:var(--texte);font:600 18px/1.2 var(--titre);margin-left:4px}main:has(#screen-dashboard.active) .solde{display:none}
@@ -1781,5 +1781,5 @@ addEventListener('retour', ()=>{ if(jourAffiche!==todayISO()){ jourAffiche = tod
 checkRankUp();
 if(st.tx.length===0) setTimeout(()=>toast('Bienvenue, Épargnant. Enregistre ta première opération pour réveiller le Système.'),700);
 </script>
-<script src="releve.js"></script><script src="abonnements.js"></script><script src="actions/fin.js"></script></body>
+<script src="releve.js"></script><script src="abonnements.js"></script><script src="fin.js"></script></body>
 </html>

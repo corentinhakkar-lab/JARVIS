@@ -1,39 +1,107 @@
 <!DOCTYPE html>
-<html lang="fr" data-app="chess"><head><script src="../pont.js" data-app="chess"></script><meta charset="utf-8"><title>Huitième rangée</title>
-<meta name="claude:search" content="Application d'apprentissage des échecs en français, de 400 à plus de 2000 Elo. On y résout des problèmes tactiques adaptés à son niveau, on suit un parcours de leçons en neuf paliers, on travaille ouvertures et finales, on joue contre un moteur et on analyse ses parties PGN. Thème sombre bleu nuit et or, échiquier gris clair. Entraîneur d'échecs, chess trainer, puzzles.">
+<html lang="fr"><head><meta charset="utf-8">
+<title>Jarvis réacteur</title>
+<meta name="claude:search" content="Tableau de bord de vie tout en un, en français. Il réunit cinq applis complètes : journée et quêtes, entraînement, finances, échecs, courses et menus. L'accueil permet de cocher, planifier, noter une dépense ou une pesée, et un assistant à qui l'on parle ou écrit agit dans chaque appli, lit agenda et mails. Un réacteur montre où en est chaque domaine. Thèmes sombres au choix. Aussi appelé assistant personnel, majordome, life dashboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111827"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="../../commun.css">
-<style>
-/* Échecs : l'échiquier et ce que commun.css ne sait pas faire. */
-:root{--case-claire:#F3F4F6;--case-foncee:#9CA3AF}html{scroll-padding-top:62px}
-main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}main :is(h1,h2){font-size:20px}main h3{font-size:17px}main p{max-width:68ch}
-.col{display:grid;gap:12px;align-content:start;grid-template-columns:minmax(0,1fr)}.col>.b,.col>.chip{justify-self:start}.col h2:not(:first-child){margin-top:10px}
-.stage .w{display:grid;grid-template-columns:minmax(0,min(56%,calc(100svh - 130px))) minmax(0,1fr);gap:14px;align-items:start}.stage.seule .w{grid-template-columns:minmax(0,1fr)}
-.stage .w>.col,.band .w{background:var(--carte);border-radius:14px;padding:16px}.band .w:empty{display:none}
-.board{position:relative;aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border:5px solid var(--ligne);border-radius:10px;user-select:none;-webkit-user-select:none;background:var(--ligne)}
-.sq{position:relative;border:0;padding:0;margin:0;background:var(--case-claire);color:#4B5563;border-radius:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}.sq.d{background:var(--case-foncee);color:var(--fond)}.sq:focus-visible{outline:4px solid var(--alerte);outline-offset:-4px;z-index:2}
-.sq.mv{cursor:grab;touch-action:none}.sq.last{background:#EBD58D}.sq.d.last{background:#CDB45E}.sq.sel{background:var(--or)!important}.sq.chk{background:radial-gradient(#EF4444 30%,#EF444488 70%)}.sq.hint{box-shadow:inset 0 0 0 5px #F59E0B}.sq.bad{background:#EF4444!important}
-.sq i{position:absolute;inset:2%;background:center/contain no-repeat;pointer-events:none;will-change:transform}.sq.dot::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#11182799}.sq.dot.cap::after{inset:4%;background:none;border:5px solid #11182777}
-.sq b{z-index:1;position:absolute;font:600 clamp(9px,1.4vw,13px)/1 var(--corps);pointer-events:none}.sq .f{right:3px;bottom:3px}.sq .r{left:3px;top:3px}
-.arw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-.ghost{position:fixed;z-index:50;pointer-events:none;background:center/contain no-repeat}
-.promo{position:absolute;inset:0;background:#111827aa;display:flex;align-items:center;justify-content:center;gap:6px;z-index:9}.promo button{width:21%;aspect-ratio:1;border:0;border-radius:10px;background:var(--case-claire) center/84% no-repeat}
-.msg{font-weight:600;font-size:17px;line-height:1.4}.msg:empty{display:none}.msg.ok{color:var(--ok)}.msg.ko{color:var(--ko)}.act:empty,.info:empty,.sup:empty,.pips:empty{display:none}
-.pips{display:flex;gap:5px;flex-wrap:wrap}.pips span{width:22px;height:22px;border-radius:6px;border:2px solid var(--mut);display:grid;place-items:center;font:600 13px/1 var(--corps)}.pips .o{background:var(--or);border-color:var(--or);color:var(--encre)}.pips .c{outline:2px solid var(--texte);outline-offset:1px}
-.plan{list-style:none;padding:0}.plan li+li{border-top:1px solid var(--ligne)}.plan a{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;min-height:50px;padding-block:6px;color:var(--texte);text-decoration:none}.plan strong{font-weight:600}.plan a>span:last-child{color:var(--mut);font-size:14px}@media(hover:hover){.plan a:hover strong{color:var(--or2)}}
-#cb{font-size:30px;line-height:1.2;color:var(--or2)}
-.paliers{display:grid;gap:10px}.pal{background:var(--fond);border:1px solid transparent;border-radius:10px;padding:14px}.pal#moi{border-color:var(--or)}.pal>summary{display:flex;align-items:center;gap:12px;min-height:44px;margin:-14px;padding:10px 14px;cursor:pointer;list-style:none}.pal>summary::-webkit-details-marker{display:none}.pal>summary::after{content:"›";color:var(--mut);font-size:24px;line-height:1}.pal[open]>summary{margin-bottom:0}.pal[open]>summary::after{transform:rotate(90deg)}.pal h2{flex:1}.pal .n{display:flex;align-items:center;gap:4px;min-width:52px;font:600 20px/1.2 var(--titre);color:var(--or2)}.pal .n svg{width:30px;height:30px;margin-left:-6px}.pal h2{font-size:18px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .chip{flex:0 1 auto}.chip.on::before{content:"✓"}button.chip:disabled:not(.on){opacity:.6}button.chip:disabled{opacity:1}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}.cards a{display:grid;gap:4px;align-content:start;padding:14px;border:1px solid transparent;border-radius:10px;background:var(--fond);color:var(--texte);text-decoration:none}@media(hover:hover){.cards a:hover{border-color:var(--or)}}
-.pts{padding-left:1.2em;display:grid;gap:10px;max-width:68ch}.pts li::marker{color:var(--or)}
-.mvs{display:flex;flex-wrap:wrap;gap:2px 4px;max-height:210px;overflow:auto;background:var(--fond);border-radius:10px;padding:8px}.mvs button{border:0;background:none;padding:4px 7px;border-radius:7px;min-height:34px}.mvs button[aria-current]{background:var(--or);color:var(--encre)}.mvs span{color:var(--mut);padding:5px 0 0 4px}.mvs em{font-style:normal;font-weight:700;color:var(--ko)}.mvs button[aria-current] em{color:inherit}
-.theme+.theme{margin-top:12px}.theme div:first-child{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px}.theme strong{font-weight:600}
-.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;max-width:520px}.days i{aspect-ratio:1;border-radius:4px;background:var(--ligne)}.days .a{background:color-mix(in srgb,var(--or) 50%,var(--ligne))}.days .z{background:var(--or)}
-progress{width:100%;height:8px;accent-color:var(--or)}.pied{max-width:1208px;margin:0 auto;padding:0 30px 28px;font-size:13px;line-height:1.5;color:var(--mut)}.pied a{color:inherit}
-@media(max-width:699px){.stage .w{grid-template-columns:minmax(0,1fr)}}
-</style></head><body>
-<nav id="nav" class="onglets" aria-label="Rubriques"></nav>
-<main id="main"><div class="stage"><div class="w"><div class="board" aria-hidden="true"></div><div class="col"><h1>Problèmes du jour</h1><p>Chargement des problèmes…</p></div></div></div></main>
-<footer class="pied"><p>Problèmes et noms d'ouvertures : <a href="https://database.lichess.org/">base ouverte Lichess</a> (CC0), sélection de 9 000 problèmes issue du projet <a href="https://github.com/cocodedk/chess-puzzles">cocodedk/chess-puzzles</a>. Moteur : <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js 18</a> (GPLv3). Règles : <a href="https://github.com/jhlywa/chess.js">chess.js</a> (BSD). Pièces : Colin M.L. Burnett (CC BY-SA 3.0).</p></footer>
-<script src="pieces.js"></script><script src="chess.js"></script><script src="contenu.js"></script><script src="app.js"></script>
-<script src="../actions/chess.js"></script></body></html>
+<meta name="theme-color" content="#0C1826">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jarvis">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600&family=Saira:wdth,wght@50..125,300..700&display=swap">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="jarvis.css">
+<link rel="stylesheet" href="cockpit.css">
+</head><body data-vue="accueil">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></symbol>
+  <symbol id="i-hub" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16M8.5 15l2.3 2.2 4.4-4.4"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><path d="M3 9.5v5M6.5 6.5v11M17.5 6.5v11M21 9.5v5M6.5 12h11"/></symbol>
+  <symbol id="i-jarvis" viewBox="0 0 24 24"><path d="M3 12h2.2M18.8 12H21M7.4 8.5v7M10.6 5v14M13.8 7.5v9M17 10v4"/></symbol>
+  <symbol id="i-fin" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M15.5 14.5h2"/></symbol>
+  <symbol id="i-chess" viewBox="0 0 24 24"><path d="M8 20h9M9 17h7c0-5 1.6-6.4-.6-9.8C14 5 11.5 4.6 10.2 4l.3 2L6 10.5l1.4 2L11 11c0 2.4-2 3-2 6Z"/></symbol>
+  <symbol id="i-courses" viewBox="0 0 24 24"><path d="M3 9h18l-1.7 9.2a2 2 0 0 1-2 1.8H6.7a2 2 0 0 1-2-1.8L3 9ZM8 9l3-5M16 9l-3-5M9.5 13v3.5M14.5 13v3.5"/></symbol>
+  <symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-tard" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.3l3.4 2"/></symbol>
+  <symbol id="i-demain" viewBox="0 0 24 24"><path d="M3 18.500h18M6.500 18.500a5.500 5.500 0 0 1 11 0M12 5v4M4.800 11l2 1.500M19.200 11l-2 1.500"/></symbol>
+  <symbol id="i-cherche" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+  <symbol id="i-regl" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+</defs></svg>
+
+<nav id="rail" aria-label="Applis">
+  <button type="button" data-v="accueil" aria-current="page"><svg><use href="#i-accueil"/></svg>Accueil</button>
+  <button type="button" data-v="hub"><svg><use href="#i-hub"/></svg>Journée</button>
+  <button type="button" data-v="chess"><svg><use href="#i-chess"/></svg>Échecs</button>
+  <button type="button" data-v="jarvis" id="noyau"><span><svg><use href="#i-jarvis"/></svg></span>Jarvis</button>
+  <button type="button" data-v="train"><svg><use href="#i-train"/></svg>Sport</button>
+  <button type="button" data-v="fin"><svg><use href="#i-fin"/></svg>Argent</button>
+  <button type="button" data-v="courses"><svg><use href="#i-courses"/></svg>Courses</button>
+  <button type="button" data-v="reglages" id="r-rail"><svg><use href="#i-regl"/></svg>Réglages</button>
+</nav>
+
+<main id="scene">
+  <section id="v-accueil" aria-label="Accueil">
+    <div class="haut">
+      <div class="salut"><h1 id="salut">Bonjour.</h1><p id="date" class="mut"></p></div>
+      <div class="coin"><button type="button" class="rond" id="discret" aria-pressed="false" aria-label="Flouter les montants" title="Flouter les montants"><svg><use href="#i-oeil"/></svg></button><button type="button" class="rond" id="chercher" data-cherche aria-label="Chercher partout" title="Chercher partout"><svg><use href="#i-cherche"/></svg></button><button type="button" class="rond" id="regl" data-v="reglages" aria-label="Réglages" title="Réglages"><svg><use href="#i-regl"/></svg></button></div>
+      <span id="heure">--:--</span>
+    </div>
+    <div id="alertes"></div>
+    <div class="cg">
+      <section id="maintenant" aria-label="Maintenant" hidden></section>
+      <div id="rappel"></div>
+      <section id="signaux" hidden><div class="tt"><h2>Signaux</h2><span>entre tes applis</span></div><ul id="l-signaux"></ul></section>
+    </div>
+    <div class="cc">
+      <div id="coeur" data-etat="repos"><svg id="toile" viewBox="-316 -316 632 632" role="group" aria-label="Réacteur : une bobine par domaine"></svg><button type="button" id="parler" aria-label="Parler à Jarvis"><span id="c-n">–</span><span id="c-t"></span><span id="c-d"></span></button></div>
+      <ul id="anneaux"></ul>
+      <figure id="citation"><blockquote aria-live="polite"></blockquote><figcaption><span></span><button type="button" class="lien" id="c-autre">Une autre</button></figcaption></figure>
+      <form id="f-noter"><input type="text" id="noter" aria-label="Noter ou demander" placeholder="12 € boulangerie, dentiste mardi 14h…" autocomplete="off" enterkeyhint="send"><button class="b p">Envoyer</button></form>
+      <div class="duo2"><button type="button" class="b" data-briefing>Briefing</button><button type="button" class="b" data-bilan><span class="gd">Bilan de la semaine</span><span class="pt">Bilans</span></button><button type="button" class="b" data-bilan="mois">Bilan du mois</button><button type="button" class="b" data-liens>Liens</button></div>
+    </div>
+    <div class="cd">
+  <div id="cartes">
+    <article id="c-quetes"><details data-pli="quetes"><summary><h2>Quêtes du jour</h2><span data-r></span></summary><div><div class="tete"><p class="info" data-p></p><button type="button" class="lien" data-ouvre="quetes:week">Tout voir</button></div><ul class="liste" data-l></ul><details id="d-sem"><summary>Cette semaine</summary><ul class="liste" data-s></ul></details></div></details></article>
+    <article id="c-hub"><details data-pli="hub"><summary><h2>Programme</h2><span data-r></span></summary><div><div class="tete"><p class="info" data-p></p><button type="button" class="lien" data-ouvre="hub:w">Semaine</button></div><ul class="liste" data-l></ul>
+      <form id="f-ev" class="ajout"><input type="text" id="ev" aria-label="Nouvel événement" placeholder="Dentiste mardi 14h" autocomplete="off"><button class="b">Ajouter</button></form>
+      <h3>Trois priorités</h3><ul class="liste" id="l-pri"></ul><form id="f-pri" class="ajout"><input type="text" id="pri" aria-label="Nouvelle priorité" placeholder="Une priorité" autocomplete="off"><button class="b">Ajouter</button></form></div></details></article>
+    <article id="c-taches"><details data-pli="taches"><summary><h2>À faire</h2><span data-r></span></summary><div><ul class="liste" id="lt"></ul><button type="button" class="lien" id="vider" hidden>Retirer les faites</button>
+      <form id="f-t" class="ajout"><input type="text" id="it" aria-label="Nouvelle tâche" placeholder="Rappeler le garage" autocomplete="off"><button class="b">Ajouter</button></form></div></details></article>
+    <article id="c-train"><details data-pli="train"><summary><h2>Séance</h2><span data-r></span></summary><div><div class="tete"><p class="info" data-p></p><button type="button" class="lien" data-ouvre="train:sessions">Toutes</button></div><div data-l></div>
+      <form id="f-poids" class="ajout"><input type="text" inputmode="decimal" id="poids" aria-label="Pesée du jour, en kilos" placeholder="Pesée du jour (kg)" autocomplete="off"><button class="b">Noter</button></form></div></details></article>
+    <article id="c-fin"><details data-pli="fin"><summary><h2>Argent</h2><span data-r></span></summary><div><div class="tete"><p class="info" data-p></p><button type="button" class="lien" data-ouvre="fin:journal">Journal</button></div><p class="petit mut" data-c></p><button type="button" class="b" data-achat>Je peux me l'offrir ?</button><div data-l></div>
+      <form id="f-op" class="op"><label>Montant (€)<input type="text" inputmode="decimal" id="op-m" autocomplete="off" required></label><label>Date<input type="date" id="op-d"></label><label class="grand">Libellé<input type="text" id="op-l" autocomplete="off" placeholder="Boulangerie"></label><label class="grand">Catégorie<select id="op-c" required></select></label><button class="b p grand">Ajouter l'opération</button></form></div></details></article>
+    <article id="c-courses"><details data-pli="courses"><summary><h2>À table</h2><span data-r></span></summary><div><div data-p></div><div class="tete"><h3 id="t-courses">À acheter</h3><button type="button" class="lien" data-ouvre="courses:menus">Menus</button></div><ul class="liste" data-l></ul>
+      <form id="f-art" class="ajout"><input type="text" id="art" aria-label="Article à acheter" placeholder="Ajouter un article" autocomplete="off"><button class="b">Ajouter</button></form></div></details></article>
+    <article id="c-chess"><details data-pli="chess"><summary><h2>Échecs</h2><span data-r></span></summary><div><div class="tete"><p class="info" data-p></p><button type="button" class="lien" data-ouvre="chess:progres">Progrès</button></div><div class="rang"><button type="button" class="b p" data-ouvre="chess:tactique">Résoudre</button><button type="button" class="b" data-ouvre="chess:jouer">Jouer</button><button type="button" class="b" data-ouvre="chess:parcours">Apprendre</button></div></div></details></article>
+  </div>
+      <section id="regularite" hidden><div class="tt"><h2>Régularité</h2><span>quatorze jours</span></div><div id="grille"></div></section>
+      <section id="rangs" hidden><div class="tt"><h2>Rangs</h2></div><ul id="l-rangs"></ul></section>
+      <p id="etat-d" class="petit mut"></p>
+    </div>
+  </section>
+
+  <section id="v-reglages" aria-label="Réglages" hidden><div class="r"><nav id="r-nav" aria-label="Sections des réglages"></nav><div id="r-corps"></div></div></section>
+
+  <section id="v-app" aria-label="Appli ouverte"><div id="cadres"></div><div id="reprise" hidden></div></section>
+</main>
+
+<aside id="v-jarvis" aria-label="Jarvis, l'assistant">
+  <div class="jt"><h2>Jarvis</h2><span id="humeur" class="petit" role="status"></span><button type="button" class="lien" id="neuf" hidden>Nouvelle conversation</button><button type="button" class="lien" id="voix" aria-pressed="false" hidden>Voix</button><span id="son" hidden></span><button type="button" class="rond" id="jferme" aria-label="Fermer Jarvis">×</button></div>
+  <div id="fil" role="log"></div>
+  <div id="bas"><div id="idees"></div><p id="aide" role="status" hidden>Touche le micro du clavier, parle, puis touche la flèche.<small>Pas de micro sur le clavier ? Réglages de l'iPhone, Général, Clavier, Activer Dictée.</small></p>
+    <form id="barre"><button type="button" id="web" aria-pressed="false" hidden>Web</button><textarea id="q" rows="1" aria-label="Ta demande" placeholder="Écris à Jarvis"></textarea>
+      <button type="button" id="mic" aria-pressed="false" aria-label="Parler" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button id="envoi" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path id="ic" d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+    <p id="note" class="petit mut" hidden></p></div>
+</aside>
+
+<dialog id="dx" aria-labelledby="x-titre x-texte"><div><h2 id="x-titre"></h2><p id="x-texte"></p><div class="rang fin" id="x-choix"></div></div></dialog>
+<dialog id="db" aria-labelledby="h-b"><div><div class="tete"><h2 id="h-b">Bilan de la semaine</h2><button type="button" class="b" data-x>Fermer</button></div><div id="b-corps"></div></div></dialog>
+<dialog id="pa" aria-labelledby="h-pa"><div><div class="tete"><h2 id="h-pa">Je peux me l'offrir ?</h2><button type="button" class="b" data-x>Fermer</button></div><form id="f-pa" class="duo"><label class="fld">Prix (€)<input type="text" inputmode="decimal" id="pa-v" autocomplete="off" placeholder="150"></label><label class="fld">Quoi, si tu veux<input type="text" id="pa-q" autocomplete="off" placeholder="Un casque"></label></form><div id="pa-r" aria-live="polite"></div><button type="button" class="b" id="pa-n" hidden>Noter l'achat</button></div></dialog>
+<dialog id="re" aria-labelledby="h-re"><div><div class="tete"><h2 id="h-re">Chercher partout</h2><button type="button" class="b" data-x>Fermer</button></div><form id="f-re"><input type="search" id="re-q" aria-label="Ce que tu cherches" placeholder="Garage, boulangerie, lasagnes…" autocomplete="off" enterkeyhint="search"></form><div id="re-r"></div></div></dialog>
+<dialog id="li" aria-labelledby="h-li"><div><div class="tete"><h2 id="h-li">Liens entre mes données</h2><button type="button" class="b" data-x>Fermer</button></div><div id="li-corps"></div></div></dialog>
+<dialog id="df" aria-labelledby="h-f"><div><div class="tete"><h2 id="h-f">À copier</h2><button type="button" class="b" data-x>Fermer</button></div><p>L'enregistrement direct n'est pas possible ici. Copie ce texte dans un fichier nommé <strong id="ft-nom"></strong>.</p><textarea id="ft-texte" rows="8" readonly aria-label="Contenu du fichier"></textarea><button type="button" class="b p" id="ft-copie">Copier</button></div></dialog>
+<div id="avis" role="status" hidden></div>
+
+<script src="outils.js"></script><script src="coffre.js"></script><script src="applis.js"></script><script src="dettes.js"></script><script src="calculs.js"></script><script src="citations.js"></script><script src="conseils.js"></script><script src="accueil.js"></script><script src="auto.js"></script><script src="mois.js"></script><script src="reglages.js"></script><script src="phrases.js"></script><script src="demandes.js"></script><script src="achat.js"></script><script src="recherche.js"></script><script src="liens.js"></script><script src="assistant.js"></script><script src="voix.js"></script><script src="coeur.js"></script><script src="charges.js"></script><script src="abonnements.js"></script><script src="cockpit.js"></script><script src="depart.js"></script>
+</body></html>

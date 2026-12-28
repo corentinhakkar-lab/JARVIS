@@ -2,12 +2,12 @@
 /* ============ Les applis réunies ============ */
 /* cle : l'endroit où l'appli garde ses données. page : le vrai code de l'appli, dans apps/. */
 const APPS = {
-  hub: { n: "Journée", t: "Dashboard", cle: "sys_hub_v1", page: "apps/dashboard.html", site: "Dashboard", ou: ["Ouvre ton Dashboard.", "Touche ⚙, puis « Sauvegarder tout ».", "Reviens ici et choisis le fichier. Il contient aussi tes Quêtes."] },
+  hub: { n: "Journée", t: "Dashboard", cle: "sys_hub_v1", page: "dashboard.html", site: "Dashboard", ou: ["Ouvre ton Dashboard.", "Touche ⚙, puis « Sauvegarder tout ».", "Reviens ici et choisis le fichier. Il contient aussi tes Quêtes."] },
   quetes: { n: "Quêtes", t: "Quêtes", cle: "solo_leveling_v4", dans: "hub", ou: [] },
-  chess: { n: "Échecs", t: "Huitième rangée", cle: "huitieme-rangee-1", page: "apps/echecs/index.html", site: "Chess", ou: ["Ouvre Huitième rangée.", "Progrès, Réglages, « Copier ma progression ».", "Reviens ici et colle le texte."] },
-  train: { n: "Sport", t: "Entraînement", cle: "sl_training_v1", page: "apps/entrainement.html", site: "hunter", ou: ["Ouvre ton appli d'entraînement.", "Onglet Système, « Exporter (JSON) ».", "Reviens ici, choisis le fichier ou colle le texte."] },
-  fin: { n: "Argent", t: "Finances", cle: "sl_finance_v1", page: "apps/finances.html", site: "FS", ou: ["Ouvre tes Finances.", "Paramètres, « Sauvegarde JSON ».", "Reviens ici, choisis le fichier ou colle le texte."] },
-  courses: { n: "Courses", t: "Courses et menus", cle: "courses-famille-1", page: "apps/courses.html", ou: [], neuf: true }
+  chess: { n: "Échecs", t: "Huitième rangée", cle: "huitieme-rangee-1", page: "echecs.html", site: "Chess", ou: ["Ouvre Huitième rangée.", "Progrès, Réglages, « Copier ma progression ».", "Reviens ici et colle le texte."] },
+  train: { n: "Sport", t: "Entraînement", cle: "sl_training_v1", page: "entrainement.html", site: "hunter", ou: ["Ouvre ton appli d'entraînement.", "Onglet Système, « Exporter (JSON) ».", "Reviens ici, choisis le fichier ou colle le texte."] },
+  fin: { n: "Argent", t: "Finances", cle: "sl_finance_v1", page: "finances.html", site: "FS", ou: ["Ouvre tes Finances.", "Paramètres, « Sauvegarde JSON ».", "Reviens ici, choisis le fichier ou colle le texte."] },
+  courses: { n: "Courses", t: "Courses et menus", cle: "courses-famille-1", page: "courses.html", ou: [], neuf: true }
 };
 const DOMS = Object.keys(APPS), NOM_DE = Object.fromEntries(DOMS.map(k => [APPS[k].cle, k]));
 const BON = {

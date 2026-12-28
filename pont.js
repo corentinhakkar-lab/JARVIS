@@ -8,7 +8,7 @@
   const script = document.currentScript, app = script.dataset.app;
   let J = null, f = window;
   while (f !== f.parent) { f = f.parent; try { if (f.Jarvis) { J = f.Jarvis; break } } catch { break } }
-  if (!J) location.replace(new URL("../index.html", script.src)); // une appli ne s'ouvre que dans Jarvis
+  if (!J) location.replace(new URL("index.html", script.src)); // une appli ne s'ouvre que dans Jarvis
   else {
     let geste = false, cible = null, accord = null;
     const marquer = e => { if (e.isTrusted) { geste = true; if (e.type === "click") cible = e.target } };
