@@ -232,6 +232,7 @@ const REGL = {
     d: "Floute les montants sur l'accueil, dans les bilans et dans la conversation. Tes applis les montrent toujours."
   },
   sons: { t: "oui", n: "Sons", d: "Quêtes, séances, finances et alarme de repos." },
+  bienvenue: { t: "oui", n: "Bienvenue du jour", d: "Une courte animation à la première ouverture de la journée." },
   voix_nom: {
     t: "choix",
     n: "Voix",
@@ -381,6 +382,7 @@ async function changerReglage(c, v) {
     if (c === "couleur" && !estHex(v)) throw new Error("Couleur attendue, par exemple #D4AF37.");
     regler({ [c]: c === "couleur" ? v.toUpperCase() : !!v, ...(c === "couleur" && { teinte: true }) });
     appliquerPrefs();
+    if (c === "bienvenue") retenir(v ? matinee() : "non");
     v = reg()[c];
   }
   return enMots(c, v);
@@ -392,6 +394,7 @@ async function valeursReglages() {
     couleur: enMots("couleur", COUL.choix),
     discret: !!reg().discret,
     sons: SONS,
+    bienvenue: reg().bienvenue !== false,
     ...(aVoix() && { voix_nom: voixChoisie(), debit: String(debit()) })
   };
   for (const a of new Set(
@@ -499,7 +502,15 @@ const SECTIONS = {
           `<div class="teintes" role="radiogroup" aria-label="Couleur">${TEINTES.map(([n, h]) => `<label title="${n}" style="--t:${h}"><input type="radio" name="teinte" data-r="couleur" value="${h}" aria-label="${n}" ${h === c ? "checked" : ""}></label>`).join("")}</div><label class="inter"><span><span>Couleur libre</span></span><input type="color" id="r-couleur" data-r="couleur" value="${c.toLowerCase()}"></label>`,
           "Remplace celle de l'armure, dans Jarvis et dans toutes les applis."
         ) +
-        groupe("", champs({ discret: !!reg().discret, sons: SONS }, "discret", "sons"))
+        groupe(
+          "",
+          champs(
+            { discret: !!reg().discret, sons: SONS, bienvenue: reg().bienvenue !== false },
+            "discret",
+            "sons",
+            "bienvenue"
+          ) + '<button type="button" class="b" data-bienvenue>Revoir la bienvenue</button>'
+        )
       );
     }
   ],

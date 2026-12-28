@@ -14,12 +14,23 @@
 <link rel="stylesheet" href="jarvis.css">
 <link rel="stylesheet" href="cockpit.css">
 <script>
+/* La bienvenue du jour, décidée avant le premier affichage : voir js/bienvenue.js. La journée commence à 5 heures. */
+try {
+  const d = new Date(Date.now() - 5 * 36e5),
+    j = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+  if (
+    ![j, "non"].includes(localStorage.getItem("jarvis-bienvenue")) &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    document.documentElement.classList.add("accueillir");
+} catch {}
 /* Posée sur l'écran d'accueil de l'iPhone : voir « installee » dans jarvis.css. */
 if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)
   document.documentElement.classList.add("installee");
 </script>
 </head><body data-vue="accueil">
 <div id="bande" aria-hidden="true"></div>
+<div id="bienvenue"><div id="bv-coeur" aria-hidden="true"></div><div id="bv-mots" role="status"><p id="bv-s"></p><p id="bv-d"></p><ul id="bv-l"></ul></div><p id="bv-p">Touche l'écran pour passer</p></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></symbol>
   <symbol id="i-hub" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16M8.5 15l2.3 2.2 4.4-4.4"/></symbol>
@@ -134,5 +145,6 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)
 <script src="charges.js"></script>
 <script src="abonnements.js"></script>
 <script src="cockpit.js"></script>
+<script src="bienvenue.js"></script>
 <script src="depart.js"></script>
 </body></html>

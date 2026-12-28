@@ -1572,3 +1572,206 @@ dialog > div {
     padding-bottom: 14px;
   }
 }
+
+/* --- La bienvenue du jour (js/bienvenue.js) --- */
+#bienvenue {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 28px;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  touch-action: none;
+  /* Secours : si un script manque, le voile se retire seul. */
+  animation: bv-secours 0s 9s forwards;
+}
+.accueillir #bienvenue {
+  display: grid;
+}
+#bienvenue::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, var(--carte), var(--fond) 70%);
+  transition: opacity 0.6s;
+}
+#bv-coeur {
+  position: relative;
+  width: min(76vw, 40vh, 340px);
+  aspect-ratio: 1;
+  transition:
+    transform 0.65s cubic-bezier(0.6, 0, 0.2, 1),
+    opacity 0.25s 0.5s;
+}
+#bv-coeur > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.bv-b {
+  fill: var(--or);
+}
+.bv-t {
+  fill: none;
+  stroke: var(--or);
+  stroke-width: 1.5;
+}
+.bv-a circle {
+  fill: none;
+  stroke: var(--or);
+  stroke-width: 5;
+  stroke-dasharray: 100;
+}
+#bv-coeur > .bv-n {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--or2) 0 5%,
+    color-mix(in srgb, var(--or) 60%, transparent) 12%,
+    transparent 42%
+  );
+}
+#bv-coeur > .bv-o {
+  border: 2px solid var(--or);
+  border-radius: 50%;
+}
+#bv-mots {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-height: 150px;
+  align-content: start;
+  max-width: 420px;
+  transition: opacity 0.25s;
+}
+#bv-mots p,
+#bv-l {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#bv-s {
+  font: 600 32px/1.15 var(--titre);
+}
+#bv-d {
+  color: var(--mut);
+}
+#bv-l {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  text-wrap: balance;
+}
+#bv-p {
+  position: absolute;
+  inset: auto 0 calc(28px + env(safe-area-inset-bottom));
+  margin: 0;
+  color: var(--mut);
+  font-size: 14px;
+  transition: opacity 0.2s;
+}
+#bv-mots > *,
+#bv-p {
+  opacity: 0;
+}
+.bv-joue .bv-b {
+  animation: bv-bobine 0.55s calc(0.15s + var(--i) * 0.13s) cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.bv-joue .bv-a {
+  animation: bv-tour 1.1s 0.5s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+.bv-joue .bv-n {
+  animation: bv-noyau 0.9s 0.85s ease-out both;
+}
+.bv-joue .bv-o {
+  animation: bv-choc 1s 1.05s ease-out both;
+}
+.bv-joue #bv-s {
+  animation: bv-monte 0.6s 1.1s ease-out both;
+}
+.bv-joue #bv-d {
+  animation: bv-monte 0.6s 1.3s ease-out both;
+}
+.bv-joue #bv-l {
+  animation: bv-monte 0.6s 1.55s ease-out both;
+}
+.bv-joue #bv-p {
+  animation: bv-monte 0.6s 2s ease-out both;
+}
+.bv-part #bienvenue {
+  pointer-events: none;
+}
+.bv-part #bienvenue::before,
+.bv-part #bv-coeur,
+.bv-part #bv-mots {
+  opacity: 0;
+}
+.bv-part #bv-p {
+  visibility: hidden;
+}
+@keyframes bv-bobine {
+  from {
+    opacity: 0;
+    transform: scale(1.35) rotate(-24deg);
+  }
+  to {
+    opacity: 0.9;
+    transform: none;
+  }
+}
+@keyframes bv-tour {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-180deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bv-noyau {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  to {
+    opacity: 0.85;
+    transform: none;
+  }
+}
+@keyframes bv-choc {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes bv-monte {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bv-secours {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

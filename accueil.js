@@ -2,7 +2,7 @@
 /* ============ Accueil : voir et faire sans changer d'écran ============ */
 /* Chaque geste passe par la vraie appli (agir) : ses règles, son XP, ses arrondis. */
 /* --- Annuler : on garde l'état d'avant et d'après chaque action --- */
-/* « prefs » : la couleur, les sons et la voix ; « seance » : le jour de la séance déjà comptée ; « M:id » : une fiche de Jarvis (tâche, souvenir). */
+/* « prefs » : la couleur, les sons, la bienvenue et la voix ; « seance » : le jour de la séance déjà comptée ; « M:id » : une fiche de Jarvis (tâche, souvenir). */
 const fiche = id => (M[id] ? JSON.stringify([M[id].k, M[id].t, M[id].ech ?? null, !!M[id].f, M[id].c ?? null]) : "");
 const etatDe = k =>
   k.startsWith("M:")
@@ -14,7 +14,7 @@ const etatDe = k =>
         : (lire(APPS[k].cle) ?? (APPS[k].neuf ? "{}" : null));
 const photo = () => Object.fromEntries([...DOMS, "prefs"].map(k => [k, etatDe(k)])),
   retours = {};
-const PREFS = ["couleur", "armure", "teinte", "discret", "sons", "voixClaude", "voixAppareil", "debit"],
+const PREFS = ["couleur", "armure", "teinte", "discret", "sons", "bienvenue", "voixClaude", "voixAppareil", "debit"],
   remettrePrefs = V => {
     const r = { ...reg() };
     PREFS.forEach((c, i) => {

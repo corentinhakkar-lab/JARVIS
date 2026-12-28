@@ -33,6 +33,7 @@ async function reprendreTextes(X) {
         ...(typeof r.sons === "boolean" && { sons: r.sons }),
         ...(ARMURES.some(a => a.id === r.armure) && { armure: r.armure, teinte: !!r.teinte }),
         ...(typeof r.discret === "boolean" && { discret: r.discret }),
+        ...(typeof r.bienvenue === "boolean" && { bienvenue: r.bienvenue }),
         ...Object.fromEntries(
           ["voixClaude", "voixAppareil"].filter(c => typeof r[c] === "string").map(c => [c, r[c].slice(0, 200)])
         ),
@@ -73,7 +74,10 @@ document.addEventListener("click", async e => {
   else if ("achat" in d) ouvrirAchat();
   else if ("cherche" in d) ouvrirRecherche();
   else if ("liens" in d) ouvrirLiens();
-  else if (d.i) demander(IDEES[d.i][1]);
+  else if ("bienvenue" in d) {
+    aller("accueil");
+    accueillir();
+  } else if (d.i) demander(IDEES[d.i][1]);
   else if ("o" in d) valider(d.m, d.c, !!d.o);
   else if (d.lire) {
     if (lu === d.lire && etat === "parole") taire();
@@ -229,6 +233,7 @@ horloge();
 setInterval(horloge, 5000);
 humeur("repos");
 peindre(true);
+bienvenueDuJour();
 requestAnimationFrame(boucle);
 if (large.matches && innerWidth >= 1760) parler(true);
 if (minuteur) rythmer();
