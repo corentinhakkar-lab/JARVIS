@@ -349,7 +349,62 @@ const dateDite = s => {
   );
   return i < 0 ? jour() : plus(jour(), -((wd(new Date()) - i + 7) % 7));
 };
-async function noterDepense({ date, libelle, montant, calcul, c }, lot, encore) {
+/* Ce qui entoure une dépense et n'en est pas le sujet : le jour, le compte joint, un montant dit sans « € ».
+   Renvoie { q, date, joint } avec une phrase nettoyée, ou null s'il n'y a rien à préparer. */
+const COMPTEJ =
+    /,? ?(?:\b(?:avec|sur|via|par|depuis|de|du|au|en) )*(?:\b(?:le|la|notre|mon) )?\b(?:compte|carte) (?:bancaire )?(?:joint|jointe|commune?)(?![a-z])/,
+  SANSUNITE =
+    "(?![\\d.,]|\\d| ?(?:€|euros?|balles|kg|kilos?|g|grammes?|l|litres?|cl|ml|km|m|metres?|h|heures?|min|minutes?|pas|kcal|calories|%|/|:)(?![a-z]))";
+function preparerDepense(q0) {
+  let q = q0.normalize("NFC").replace(/[’`]/g, "'").replace(/\s+/g, " ").trim();
+  const s0 = plat1(q);
+  if (
+    s0.length !== q.length ||
+    /\?\s*$|\b(?:combien|chaque|tous les|toutes les|par mois|par an|recu|touche|gagne|epargne|de cote|livret|pese|poids|dormi|couru)\b/.test(
+      s0
+    ) ||
+    /^(?:change|corrige|modifie|deplace|decale|supprime|enleve|retire|annule|remplace|remets?|ouvre|affiche|montre|cherche|rappelle|bilan)/.test(
+      s0
+    )
+  )
+    return null;
+  const ote = (i, f) =>
+    (q = (q.slice(0, i) + " " + q.slice(f))
+      .replace(/\s+/g, " ")
+      .replace(/ (?=[,.])/g, "")
+      .trim());
+  const j = s0.match(COMPTEJ);
+  if (j) ote(j.index, j.index + j[0].length);
+  /* « 28,32 McDonald's », « j'ai dépensé 28 au restaurant » */
+  let s = plat1(q);
+  if (!/€|\beuros?\b|\bballes\b|\bcentimes?\b/.test(s)) {
+    const verbe = /\b(?:depense|paye|coute|regle)/.test(s),
+      m =
+        s.match(new RegExp(`(?<![\\d.,])\\d{1,5},\\d{1,2}${SANSUNITE}`)) ||
+        ((verbe || j) &&
+          s.match(
+            new RegExp(
+              `(?<![\\d.,/])\\d{1,5}(?:\\.\\d{2})?${SANSUNITE}(?! (?:janv|fevr|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec))`
+            )
+          ));
+    if (!m || !(verbe || j || m.index === 0 || m.index + m[0].length === s.length)) return null;
+    const f = m.index + m[0].length;
+    q = q.slice(0, f) + " €" + q.slice(f);
+    s = plat1(q);
+  }
+  /* Une heure ou un jour à venir : c'est un rendez-vous ou une échéance, pas une dépense faite. */
+  const J = reperes(q);
+  if (J.some(x => x.h || x.d.sem || x.d.mois || x.d.rel > 0)) return null;
+  const T = [...new Set(J.map(x => jourVise(x.d, { passe: true })))];
+  if (T.some((t, i) => !J[i].d.a && t < plus(jour(), -120))) return null;
+  if (T.length === 1) for (const x of J.reverse()) ote(x.i, x.f);
+  q = q.replace(/^[\s:,;-]+|[\s:,;-]+$/g, "");
+  return { q, joint: !!j, date: T.length === 1 ? T[0] : "", dates: T.length };
+}
+async function noterDepense({ date, libelle, montant: total, calcul, c, joint }, lot, encore) {
+  /* Le compte joint : le journal ne garde que la moitié, comme « Dépense partagée » dans Argent. */
+  const montant = joint ? Math.round((total / 2) * 100) / 100 : total;
+  calcul = joint ? `ta moitié de ${euros(total)}, compte joint` : calcul;
   if (
     !encore &&
     operations({ du: date, au: date }).operations.some(
@@ -360,7 +415,17 @@ async function noterDepense({ date, libelle, montant, calcul, c }, lot, encore) 
       double: true,
       t: `Déjà dans le journal : ${libelle}, ${euros(montant)}. Je ne l'ai pas noté deux fois. Si c'est un second achat, redis-le avec « encore ».`
     };
-  await faire(() => agir("fin", "ajouter", { date, libelle, montant, cat: c.id }), lot);
+  await faire(
+    () =>
+      agir("fin", "ajouter", {
+        date,
+        libelle,
+        montant,
+        cat: c.id,
+        ...(joint && { partage: true, notes: `Compte joint – total ${N2.format(total)} € (½ conservé)` })
+      }),
+    lot
+  );
   lot.L.push(`${libelle} : ${euros(montant)}, ${c.nom}`);
   return {
     t: `Dépense notée dans le journal : ${libelle}, ${euros(montant)}${calcul ? ` (${calcul})` : ""}, dans ${c.nom}${date === jour() ? "" : ", " + long(date)}.`
@@ -373,9 +438,14 @@ const VERBE =
     "(?:r?achet(?:er|ees?|es?)|pris(?:es?)?|repris|prendre|paye(?:es?|s|r)?|depens(?:er|ees?|es?)|trouvee?s?|ramenee?s?|rapportee?s?|recuperee?s?)",
   FORT = /\br?achet/;
 /* Renvoie la réponse, ou null si la phrase ne parle ni des courses ni d'un achat. */
-async function parlerCourses(q, lot) {
+async function parlerCourses(q, lot, ctx = {}) {
   const s = sansAcc(q.normalize("NFC")).replace(/[’`]/g, "'").replace(/\s+/g, " ").trim(),
-    O = new Map((q.match(/[\p{L}\p{N}-]+/gu) || []).map(m => [sansAcc(m), m.toLowerCase()])),
+    O = new Map(
+      (q.match(/[\p{L}\p{N}-]+/gu) || []).map(m => [
+        sansAcc(m),
+        /^\p{Lu}\p{Ll}+\p{Lu}\p{Ll}/u.test(m) ? m : m.toLowerCase()
+      ])
+    ),
     beau = t => majus(t.replace(/[a-z0-9-]+/g, m => O.get(m) || m)).slice(0, 80);
   if (attente1) {
     const a = attente1;
@@ -483,7 +553,7 @@ async function parlerCourses(q, lot) {
       !fort &&
       /(?:^|[^a-z])(?:une?|mon|notre|\d+|deux|trois) (?:petits? )?cafes?\b(?! moulu)/.test(objet),
     encore = /\bencore\b/.test(s),
-    date = dateDite(s);
+    date = ctx.date || dateDite(s);
   let [garde, sauf = ""] = objet.split(/\b(?:sauf|sans|pas|mais (?=pas|plus|il|je|j'|on|n')|(?:j'ai )?oublie)\b(.*)/);
   if (
     /^[\s,]*(?:tout(?:es)?|toute la liste)\b(?! petit)/.test(garde) &&
@@ -544,8 +614,27 @@ async function parlerCourses(q, lot) {
     }
     const lieu = !noms.length && s.match(LIEU)?.[1];
     if (lieu && !/^(?:matin|midi|soir|fait|total)$/.test(lieu)) noms.push(beau(lieu));
+    /* « 33 € à Carrefour », « 12 € chez Paul » : le magasin suit le montant. */
+    const mag =
+      !noms.length &&
+      s.match(/(?:€|euros?) (?:a|en|pour) (?!midi|credit|plusieurs|deux\b)([a-z][a-z'-]{2,}(?: [a-z'-]{3,})?)/)?.[1];
+    if (mag) noms.push(beau(mag));
     if (!noms.length) {
-      suite.push(`${euros(p.val)} : pour quoi ? Redis-le avec l'achat, et je le note.`);
+      suite.push(`${euros(p.val)} : pour quoi ? Réponds avec l'achat ou le magasin, et je le note.`);
+      attente1 = {
+        h: Date.now(),
+        fn: async (r, lot) => {
+          const quoi = r
+            .replace(
+              /^(?:(?:c'est|c'etait|pour|de la|de l'|des|du|de|d'|a|au|aux|en|chez|le|la|les|un|une)(?: |(?<=')))+/,
+              ""
+            )
+            .replace(/[.!]+$/, "")
+            .trim();
+          if (quoi.length < 3 || quoi.split(" ").length > 5 || /\?|€|\d/.test(quoi)) return null;
+          return parlerCourses(`j'ai dépensé ${String(p.val).replace(".", ",")} € en ${quoi}`, lot, { ...ctx, date });
+        }
+      };
       continue;
     }
     if (!T) {
@@ -564,8 +653,9 @@ async function parlerCourses(q, lot) {
           if (a && a.length === 1 && a[0].length === 1 && a[0][0].pris)
             await faire(() => agir("courses", "cocherLot", [a[0][0].id], false), lot);
           return parlerCourses(
-            `j'ai acheté ${x[1].replace(".", ",")} ${x[2] || (LITRE[p.par] ? "litres" : "kg")} de ${beau(l.nu)} à ${String(p.val).replace(".", ",")} € le ${LITRE[p.par] ? "litre" : "kilo"}${date === jour() ? "" : " hier"}`,
-            lot
+            `j'ai acheté ${x[1].replace(".", ",")} ${x[2] || (LITRE[p.par] ? "litres" : "kg")} de ${beau(l.nu)} à ${String(p.val).replace(".", ",")} € le ${LITRE[p.par] ? "litre" : "kilo"}`,
+            lot,
+            { ...ctx, date }
           );
         }
       };
@@ -583,7 +673,7 @@ async function parlerCourses(q, lot) {
         (await Promise.all(p.L.map(async l => !boire(l) && (l.trouve || (await auCatalogue(l)))))).some(Boolean);
     try {
       const c = await categorieDe(noms[0], alim, dite),
-        d = { date, libelle, montant: T.v, calcul: T.calcul };
+        d = { date, libelle, montant: T.v, calcul: T.calcul, joint: ctx.joint };
       if (!c) {
         suite.push(
           `${libelle}, ${euros(T.v)} : dans quelle catégorie ? Réponds avec son nom, et je le note dans le journal.`

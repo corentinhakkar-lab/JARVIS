@@ -441,6 +441,23 @@ const demanderSuite = (texte, fn) => {
   attente1 = { h: Date.now(), fn };
   return texte;
 };
+/* « 12 € boulangerie », « péage 3,40 € » : la phrase complète d'un achat, ou null. */
+function phraseAchat(q) {
+  const s = plat1(q);
+  let m;
+  if (!(
+    (m = s.match(
+      /^(\d+(?:[.,]\d{1,2})?) ?(?:€|euros?)(?: ?(\d{2}))? (?:(?:de|du|des|en|pour|au|aux|a|chez)(?: la| le| les| l')? ?|d'|a l')?([a-z].+)$/
+    )) || (m = s.match(/^([a-z][^\d]*?)(?: pour| a|,| :)? (\d+(?:[.,]\d{1,2})?) ?(?:€|euros?)$/))
+  ))
+    return null;
+  const avant = /^\d/.test(m[1]),
+    prix = avant ? m[1] + (m[2] ? "," + m[2] : "") : m[2],
+    quoi = avant ? fin1(q, m, 3) : q.slice(0, m[1].length).trim();
+  return new RegExp(`^(?:j'|je |on |nous |il |elle |ajoute|note|rappelle)|\\b${VERBE}\\b`).test(plat1(quoi))
+    ? null
+    : `j'ai payé ${quoi} ${prix} €`;
+}
 /* Un revenu ou un versement : la catégorie est prise dans son groupe ; s'il y en a plusieurs, Jarvis demande. */
 async function noterMouvement(groupe, mot, montant, libelle, lot) {
   const L = (D("fin")?.o.cats || []).filter(
@@ -1227,7 +1244,8 @@ async function comprendre(q0, lot) {
   }
   const attendue = attente1;
   if (attente1 && Date.now() - attente1.h < 6e5) {
-    const c = await parlerCourses(q, lot);
+    const x = preparerDepense(q),
+      c = await parlerCourses(x?.q || q, lot, x || {});
     if (c) return c;
   }
   const question =
@@ -1256,6 +1274,19 @@ async function comprendre(q0, lot) {
       return sample
         ? null
         : "Je ne trouve pas de quoi tu parles dans ton programme, ta liste, ton journal ou tes notes. Redis-le avec le nom exact, ou cherche-le avec la loupe.";
+  }
+
+  /* --- Une dépense avec son jour, le compte joint ou un montant sans « € » --- */
+  if (!question && COMPTEJ.test(s) && /\b(?:virements?|vire|verse|transfere|transfert)\b/.test(s))
+    return "Je ne note pas les virements vers le compte joint : le journal compte déjà ta moitié de chaque dépense faite avec ce compte. Sinon, l'argent serait compté deux fois.";
+  {
+    const x = question ? null : preparerDepense(q);
+    if (x?.dates > 1)
+      return "Je vois plusieurs jours pour cette dépense. Redis-les une par une, avec le montant de chacune.";
+    if (x && (x.joint || x.date || x.q !== q)) {
+      const c = await parlerCourses(phraseAchat(x.q) || x.q, lot, x);
+      if (c) return c;
+    }
   }
 
   /* --- Liens entre les données : « est-ce que je fais plus mes quêtes quand je dors bien ? » --- */
@@ -1475,19 +1506,7 @@ async function comprendre(q0, lot) {
       lot
     );
   }
-  if (
-    !question &&
-    ((m = s.match(
-      /^(\d+(?:[.,]\d{1,2})?) ?(?:€|euros?)(?: ?(\d{2}))? (?:(?:de|du|des|en|pour|au|aux|a|chez)(?: la| le| les| l')? ?|d'|a l')?([a-z].+)$/
-    )) ||
-      (m = s.match(/^([a-z][^\d]*?)(?: pour| a|,| :)? (\d+(?:[.,]\d{1,2})?) ?(?:€|euros?)$/)))
-  ) {
-    const avant = /^\d/.test(m[1]),
-      prix = avant ? m[1] + (m[2] ? "," + m[2] : "") : m[2],
-      quoi = avant ? fin1(q, m, 3) : q.slice(0, m[1].length).trim();
-    if (!new RegExp(`^(?:j'|je |on |nous |il |elle |ajoute|note|rappelle)|\\b${VERBE}\\b`).test(plat1(quoi)))
-      return parlerCourses(`j'ai payé ${quoi} ${prix} €`, lot);
-  }
+  if (!question && (m = phraseAchat(q))) return parlerCourses(m, lot);
 
   /* --- Décider --- */
   if (

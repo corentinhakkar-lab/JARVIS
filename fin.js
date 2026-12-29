@@ -55,7 +55,7 @@
   };
   pont.offrir(
     {
-      ajouter({ date, libelle, montant, cat: id, notes = "" }) {
+      ajouter({ date, libelle, montant, cat: id, notes = "", partage = false }) {
         const c = cat(id);
         if (!(Math.abs(montant) > 0)) throw new Error("Montant invalide.");
         const t = {
@@ -65,7 +65,7 @@
           amount: Math.round(montant * 100) / 100,
           cat: id,
           notes,
-          split: false
+          split: !!partage
         };
         st.tx.push(t);
         fini();

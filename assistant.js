@@ -252,6 +252,11 @@ function outils(cartes, lot, dire) {
           categorie: str("nom exact de la catégorie"),
           libelle: str("ex. Boulangerie"),
           date: str("AAAA-MM-JJ, aujourd'hui par défaut"),
+          compte_joint: {
+            type: "boolean",
+            description:
+              "true si la dépense est payée avec le compte joint : donne le montant total, le journal n'en garde que la moitié"
+          },
           doublon_voulu: { type: "boolean", description: "true si l'utilisateur confirme un doublon" }
         },
         ["montant", "categorie", "libelle"]
@@ -260,14 +265,21 @@ function outils(cartes, lot, dire) {
         const c = await agir("fin", "categorie", String(a.categorie));
         if (!c) throw new Error("Catégorie inconnue : " + a.categorie + ". Choisis dans la liste.");
         const date = J(a.date),
-          montant = +a.montant;
+          total = +a.montant,
+          montant = a.compte_joint ? Math.round((total / 2) * 100) / 100 : total;
         if (!(montant > 0)) throw new Error("Montant invalide.");
         const deja = !a.doublon_voulu && (await agir("fin", "doublon", { date, montant, cat: c.id }));
         if (deja)
           throw new Error(
             `Une opération identique existe déjà ce jour-là (« ${deja} »). Demande confirmation avant de l'ajouter.`
           );
-        await agir("fin", "ajouter", { date, libelle: plein(a.libelle, "le libellé"), montant, cat: c.id });
+        await agir("fin", "ajouter", {
+          date,
+          libelle: plein(a.libelle, "le libellé"),
+          montant,
+          cat: c.id,
+          ...(a.compte_joint && { partage: true, notes: `Compte joint – total ${N2.format(total)} € (½ conservé)` })
+        });
         return `${a.libelle} : ${N2.format(montant)} € dans ${c.nom}` + (date === jour() ? "" : ", " + long(date));
       }
     ),
