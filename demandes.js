@@ -1297,7 +1297,7 @@ async function comprendre(q0, lot) {
       .replace(/[’`]/g, "'")
       .replace(/\s+/g, " ")
       .trim()
-      .replace(/^(?:ok |dis |hey |salut |bonjour )?(?:jarvis)[ ,:]+/i, ""),
+      .replace(/^(?:ok |dis |hey |salut |bonjour )?(?:cortex|jarvis)[ ,:]+/i, ""),
     s = plat1(q),
     nu1 = s.replace(/[ ?.!]+$/, "");
   let m;
@@ -1338,7 +1338,7 @@ async function comprendre(q0, lot) {
     )
   ) {
     const id = Object.keys(retours).at(-1);
-    if (!id) return "Il n'y a rien à annuler depuis l'ouverture de Jarvis.";
+    if (!id) return "Il n'y a rien à annuler depuis l'ouverture de Cortex.";
     const x = msgs().find(m => m.f?.r === id && !m.f.a);
     if (!annuler(id))
       return "Je n'ai pas pu annuler : tes données ont changé depuis. Corrige directement dans l'appli.";
@@ -1400,7 +1400,7 @@ async function comprendre(q0, lot) {
   /* --- « cherche garage », « où j'ai noté le code ? » : dans tout Jarvis, pas dans les mails ni sur internet --- */
   if (
     (m = nu1.match(
-      /^(?:(?:re)?cherche[rz]?(?:-moi)?|(?:re)?trouve[rz]?(?:-moi)?|ou (?:est-ce que )?(?:j'ai|ai-je) (?:note|mis|ecrit|range))\s+(?:partout |dans (?:jarvis|mes (?:notes|donnees)) )?(.{2,})$/
+      /^(?:(?:re)?cherche[rz]?(?:-moi)?|(?:re)?trouve[rz]?(?:-moi)?|ou (?:est-ce que )?(?:j'ai|ai-je) (?:note|mis|ecrit|range))\s+(?:partout |dans (?:cortex|jarvis|mes (?:notes|donnees)) )?(.{2,})$/
     )) &&
     !/\b(?:mails?|gmail|internet|web|google|en ligne)\b/.test(s)
   ) {

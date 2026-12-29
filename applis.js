@@ -106,7 +106,7 @@ function appliPrete(k, J, win) {
 /* Fait agir une appli, en l'ouvrant derrière si besoin. */
 async function agir(k, fn, ...a) {
   if (!ouvrable(k))
-    throw new Error(`${APPS[k].t} : reprends d'abord tes données dans Jarvis (onglet ${APPS[cadreDe(k)].n}).`);
+    throw new Error(`${APPS[k].t} : reprends d'abord tes données dans Cortex (onglet ${APPS[cadreDe(k)].n}).`);
   charger(k);
   if (k === "quetes" && !F.quetes?.J) agir("hub", "quetes").catch(() => {});
   const J =
@@ -225,7 +225,7 @@ async function bilanReprise(L, vieux) {
   if (!L.length)
     return dire(
       vieux
-        ? "C'est l'ancienne copie allégée de Jarvis : il y manque des données. Prends plutôt la sauvegarde faite dans l'appli."
+        ? "C'est l'ancienne copie allégée de Cortex : il y manque des données. Prends plutôt la sauvegarde faite dans l'appli."
         : "Je n'ai pas reconnu de sauvegarde de tes applis."
     );
   const R = await reprendre(L);

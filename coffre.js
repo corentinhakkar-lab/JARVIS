@@ -669,7 +669,7 @@ function toutSauver() {
   }
   const J = Object.fromEntries(Object.entries(M).filter(([, v]) => ["tache", "memoire", "reglages"].includes(v?.k)));
   return enregistrer(
-    "jarvis-sauvegarde-" + jour() + ".json",
+    "cortex-sauvegarde-" + jour() + ".json",
     new Blob([JSON.stringify({ app: "jarvis", v: 2, at: new Date().toISOString(), donnees, jarvis: J })], {
       type: "application/json"
     })

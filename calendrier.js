@@ -426,7 +426,7 @@ const traceCal = e => [e.t, e.date, e.time, e.dur, e.rep, ...Object.keys(e.sauf 
 /* À appeler dans le geste même : le partage du téléphone l'exige. */
 async function envoyerCal(L, rappel) {
   const nom =
-      "jarvis-" +
+      "cortex-" +
       (L.length === 1 ? Calendrier.nu(L[0].t).replace(/ /g, "-").slice(0, 40) || "evenement" : "calendrier") +
       ".ics",
     ok = await pont.enregistrer(nom, new Blob([Calendrier.ecrire(L, rappel)], { type: "text/calendar" }));
@@ -533,13 +533,13 @@ function calForm(fait) {
   ov(`<div class="panel ef cal"><div class="tete"><h3>Calendrier et santé du téléphone</h3><button class="icobtn nu" data-a="close" aria-label="Fermer">✕</button></div>${fait || ""}
  <h4>Envoyer mes événements</h4>${
    A.length
-     ? `<div class="sub">${N.length ? plc(N.length, "événement à envoyer", "événements à envoyer") + "." : "Tout est déjà envoyé."} Le téléphone te prévient même quand Jarvis est fermé.${chg ? ` ${chg > 1 ? chg + " ont changé" : "Un a changé"} depuis le dernier envoi : supprime l'ancien s'il apparaît en double.` : ""}</div>
+     ? `<div class="sub">${N.length ? plc(N.length, "événement à envoyer", "événements à envoyer") + "." : "Tout est déjà envoyé."} Le téléphone te prévient même quand Cortex est fermé.${chg ? ` ${chg > 1 ? chg + " ont changé" : "Un a changé"} depuis le dernier envoi : supprime l'ancien s'il apparaît en double.` : ""}</div>
  <label class="fld">Rappel<select id="cal-r">${choixRappel(v)}</select></label>
  <button class="b p" data-a="calenv${N.length ? "" : ":1"}">${N.length ? `Envoyer ${plc(N.length, "événement", "événements")}` : `Renvoyer ${A.length > 1 ? "les " + A.length : "l'événement"}`}</button>
  <details class="aide"><summary>Et ensuite</summary><div class="sub">Dans la fenêtre de partage de l'iPhone, choisis Calendrier. S'il n'y est pas, choisis « Enregistrer dans Fichiers », puis ouvre le fichier et ajoute les événements.</div></details>`
      : '<div class="sub">Rien à venir pour l\'instant. Ajoute un événement, puis reviens ici.</div>'
  }
- <h4>Reprendre mon calendrier et ma santé</h4><div class="sub">Jarvis ne peut pas lire seul le calendrier ni l'app Santé de l'iPhone. L'app Raccourcis copie tout, et tu colles ici.${c ? " Ton agenda Google, lui, est déjà lu par Jarvis." : ""}</div>
+ <h4>Reprendre mon calendrier et ma santé</h4><div class="sub">Cortex ne peut pas lire seul le calendrier ni l'app Santé de l'iPhone. L'app Raccourcis copie tout, et tu colles ici.${c ? " Ton agenda Google, lui, est déjà lu par Cortex." : ""}</div>
  <details class="aide"${S.calI ? "" : " open"}><summary>Créer le raccourci, une seule fois</summary><ol class="sub"><li>Dans l'app Raccourcis, crée un raccourci nommé <b>Jarvis</b>.</li><li>Ajoute « Obtenir les événements à venir » et demande 30 événements.</li><li>Ajoute « Répéter chaque élément ». Dans la boucle, ajoute « Texte » et mets-y trois fois l'événement répété, réglé sur le titre, la date de début et la date de fin, avec des barres entre eux : <b>Titre | Date de début | Date de fin</b>.</li><li>Après la boucle, ajoute « Copier dans le Presse-papiers », avec les résultats de la répétition.</li></ol></details>${Sante.AIDE}
  ${c ? '<div class="sub">Lance ton raccourci Jarvis, puis reviens ici.</div><button class="b p" data-a="calcol">Coller</button>' : '<div class="duo"><a class="b" href="shortcuts://run-shortcut?name=Jarvis" target="_top">1. Copier</a><button class="b p" data-a="calcol">2. Coller</button></div>'}
  <label class="fld">Ou colle ici à la main<textarea id="cal-x" rows="2" placeholder="Dentiste | 28/12/2026 14:00 | 28/12/2026 14:30"></textarea></label><div id="cal-e" class="ko" role="alert"></div>
@@ -551,7 +551,7 @@ const dejaDit = a =>
   [
     a.neufs ? plc(a.neufs, "ajouté", "ajoutés") : "",
     a.gardes ? plc(a.gardes, "déjà là", "déjà là") : "",
-    a.doubles ? plc(a.doubles, "déjà noté dans Jarvis", "déjà notés dans Jarvis") : "",
+    a.doubles ? plc(a.doubles, "déjà noté dans Cortex", "déjà notés dans Cortex") : "",
     a.retires ? plc(a.retires, "retiré, car absent du calendrier", "retirés, car absents du calendrier") : ""
   ]
     .filter(Boolean)

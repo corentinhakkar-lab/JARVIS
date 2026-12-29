@@ -243,7 +243,7 @@ async function fonds() {
   g(
     "Ce que je retiens",
     "memoire",
-    liste("memoire").map(m => ({ t: m.t, s: "Mémoire de Jarvis", va: () => ouvrir("reglages", "jarvis") }))
+    liste("memoire").map(m => ({ t: m.t, s: "Mémoire de Cortex", va: () => ouvrir("reglages", "jarvis") }))
   );
   g(
     "Écrans",

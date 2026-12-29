@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<title>Jarvis réacteur</title>
+<title>Cortex réacteur</title>
 <meta name="claude:search" content="Tableau de bord de vie tout en un, en français. Il réunit cinq applis complètes : journée et quêtes, entraînement, finances, échecs, courses et menus. L'accueil permet de cocher, planifier, noter une dépense ou une pesée, et un assistant à qui l'on parle ou écrit agit dans chaque appli, lit agenda et mails. Un réacteur montre où en est chaque domaine. Thèmes sombres au choix. Aussi appelé assistant personnel, majordome, life dashboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0C1826">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Jarvis">
+<meta name="apple-mobile-web-app-title" content="Cortex">
 <link rel="apple-touch-icon" sizes="180x180" href="logo-jarvis.png">
 <link rel="icon" type="image/png" href="logo-jarvis.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
@@ -50,7 +50,7 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)
   <button type="button" data-v="accueil" aria-current="page"><svg><use href="#i-accueil"/></svg>Accueil</button>
   <button type="button" data-v="hub"><svg><use href="#i-hub"/></svg>Journée</button>
   <button type="button" data-v="chess"><svg><use href="#i-chess"/></svg>Échecs</button>
-  <button type="button" data-v="jarvis" id="noyau"><span><svg><use href="#i-jarvis"/></svg></span>Jarvis</button>
+  <button type="button" data-v="jarvis" id="noyau"><span><svg><use href="#i-jarvis"/></svg></span>Cortex</button>
   <button type="button" data-v="train"><svg><use href="#i-train"/></svg>Sport</button>
   <button type="button" data-v="fin"><svg><use href="#i-fin"/></svg>Argent</button>
   <button type="button" data-v="courses"><svg><use href="#i-courses"/></svg>Courses</button>
@@ -71,7 +71,7 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)
       <section id="signaux" hidden><div class="tt"><h2>Signaux</h2><span>entre tes applis</span></div><ul id="l-signaux"></ul></section>
     </div>
     <div class="cc">
-      <div id="coeur" data-etat="repos"><svg id="toile" viewBox="-316 -316 632 632" role="group" aria-label="Réacteur : une bobine par domaine"></svg><button type="button" id="parler" aria-label="Parler à Jarvis"><span id="c-n">–</span><span id="c-t"></span><span id="c-d"></span></button></div>
+      <div id="coeur" data-etat="repos"><svg id="toile" viewBox="-316 -316 632 632" role="group" aria-label="Réacteur : une bobine par domaine"></svg><button type="button" id="parler" aria-label="Parler à Cortex"><span id="c-n">–</span><span id="c-t"></span><span id="c-d"></span></button></div>
       <ul id="anneaux"></ul>
       <figure id="citation"><blockquote aria-live="polite"></blockquote><figcaption><span></span><button type="button" class="lien" id="c-autre">Une autre</button></figcaption></figure>
       <form id="f-noter"><input type="text" id="noter" aria-label="Noter ou demander" placeholder="12 € boulangerie, dentiste mardi 14h…" autocomplete="off" enterkeyhint="send"><button class="b p">Envoyer</button></form>
@@ -104,11 +104,11 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)
   <section id="v-app" aria-label="Appli ouverte"><div id="cadres"></div><div id="reprise" hidden></div></section>
 </main>
 
-<aside id="v-jarvis" aria-label="Jarvis, l'assistant">
-  <div class="jt"><h2>Jarvis</h2><span id="humeur" class="petit" role="status"></span><button type="button" class="lien" id="neuf" hidden>Nouvelle conversation</button><button type="button" class="lien" id="voix" aria-pressed="false" hidden>Voix</button><span id="son" hidden></span><button type="button" class="rond" id="jferme" aria-label="Fermer Jarvis">×</button></div>
+<aside id="v-jarvis" aria-label="Cortex, l'assistant">
+  <div class="jt"><h2>Cortex</h2><span id="humeur" class="petit" role="status"></span><button type="button" class="lien" id="neuf" hidden>Nouvelle conversation</button><button type="button" class="lien" id="voix" aria-pressed="false" hidden>Voix</button><span id="son" hidden></span><button type="button" class="rond" id="jferme" aria-label="Fermer Cortex">×</button></div>
   <div id="fil" role="log"></div>
   <div id="bas"><div id="idees"></div><p id="aide" role="status" hidden>Touche le micro du clavier, parle, puis touche la flèche.<small>Pas de micro sur le clavier ? Réglages de l'iPhone, Général, Clavier, Activer Dictée.</small></p>
-    <form id="barre"><button type="button" id="web" aria-pressed="false" hidden>Web</button><textarea id="q" rows="1" aria-label="Ta demande" placeholder="Écris à Jarvis"></textarea>
+    <form id="barre"><button type="button" id="web" aria-pressed="false" hidden>Web</button><textarea id="q" rows="1" aria-label="Ta demande" placeholder="Écris à Cortex"></textarea>
       <button type="button" id="mic" aria-pressed="false" aria-label="Parler" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button id="envoi" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path id="ic" d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
     <p id="note" class="petit mut" hidden></p></div>

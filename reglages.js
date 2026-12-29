@@ -299,7 +299,7 @@ const REGL = {
     t: "nombre",
     n: "Cible fixée à la main",
     u: "€",
-    d: "Vide ou 0 : Jarvis la calcule à partir des mois ci-dessus.",
+    d: "Vide ou 0 : Cortex la calcule à partir des mois ci-dessus.",
     dit: v => (v ? N2.format(v) + " €" : "calculée")
   },
   epargne_depart: {
@@ -452,7 +452,7 @@ function avecAppli(k, dessin) {
 }
 /* La voix : une ligne par voix, avec de quoi l'entendre avant de choisir. */
 function champVoix() {
-  if (!aVoix()) return groupe("Voix de Jarvis", '<p class="mut">Jarvis ne peut pas lire à voix haute ici.</p>');
+  if (!aVoix()) return groupe("Voix de Cortex", '<p class="mut">Cortex ne peut pas lire à voix haute ici.</p>');
   const L = choixVoix(),
     v = voixChoisie(),
     aide = window.claude
@@ -467,7 +467,7 @@ function champVoix() {
     gardees = T.filter(([, o]) => !o[3] || o[0] === v),
     autres = T.filter(([, o]) => o[3] && o[0] !== v);
   return groupe(
-    "Voix de Jarvis",
+    "Voix de Cortex",
     (plat
       ? ""
       : `<label class="inter"><span><span>Lire les réponses à voix haute</span></span><input type="checkbox" role="switch" id="r-voix" ${reg().voix ? "checked" : ""}></label>`) +
@@ -495,12 +495,12 @@ const SECTIONS = {
         groupe(
           "Armure",
           `<div class="choix armures" role="radiogroup" aria-label="Armure">${ARMURES.map(a => `<label style="--t:${a.a};--h:${a.halo};--f:${a.fond}"><input type="radio" name="armure" id="arm-${a.id}" data-r="armure" value="${a.id}" ${a === armure() ? "checked" : ""}><i></i><span>${a.n}</span></label>`).join("")}</div>`,
-          "Elle habille Jarvis et toutes les applis. Ardoise reprend l'habillage d'avant."
+          "Elle habille Cortex et toutes les applis. Ardoise reprend l'habillage d'avant."
         ) +
         groupe(
           "Couleur",
           `<div class="teintes" role="radiogroup" aria-label="Couleur">${TEINTES.map(([n, h]) => `<label title="${n}" style="--t:${h}"><input type="radio" name="teinte" data-r="couleur" value="${h}" aria-label="${n}" ${h === c ? "checked" : ""}></label>`).join("")}</div><label class="inter"><span><span>Couleur libre</span></span><input type="color" id="r-couleur" data-r="couleur" value="${c.toLowerCase()}"></label>`,
-          "Remplace celle de l'armure, dans Jarvis et dans toutes les applis."
+          "Remplace celle de l'armure, dans Cortex et dans toutes les applis."
         ) +
         groupe(
           "",
@@ -541,7 +541,7 @@ const SECTIONS = {
     () => avecAppli("chess", R => groupe("", champs(R.valeurs, "echecs_palier", "echecs_pseudo")))
   ],
   jarvis: [
-    "Jarvis",
+    "Cortex",
     "Voix, façon de répondre, mémoire",
     () =>
       champVoix() +
@@ -556,7 +556,7 @@ const SECTIONS = {
             .map(m => `<li><div>${esc(m.t)}</div><button type="button" data-sup="${esc(m.id)}">Oublier</button></li>`)
             .join("") || '<li class="mut">Rien de retenu pour l\'instant.</li>'
         }</ul><form id="fm" class="ajout"><input type="text" id="im" aria-label="À retenir" placeholder="Je ne travaille pas le mercredi après-midi" autocomplete="off"><button class="b">Ajouter</button></form>`,
-        "Ce que Jarvis garde d'une conversation à l'autre. Dis-lui « retiens que… », ou ajoute-le ici."
+        "Ce que Cortex garde d'une conversation à l'autre. Dis-lui « retiens que… », ou ajoute-le ici."
       )
   ],
   train: [
@@ -716,7 +716,7 @@ const SECTIONS = {
           ${A.length ? `<ul class="liste">${A.map((a, i) => `<li><div>Version ${esc(moment(a.at))}<small style="display:block">${esc(a.pourquoi || "avant un changement")}</small></div><button type="button" data-avant="${k}" data-i="${i}">Remettre</button></li>`).join("")}</ul>` : '<p class="mut">Pas encore de version d\'avant sur cet appareil.</p>'}
           ${la ? `<div class="rang"><button type="button" class="b" data-efface="${k}">Tout effacer</button></div>` : ""}</div></details>`;
           }).join(""),
-          "Jarvis garde sur cet appareil jusqu'à quatre versions d'avant par appli."
+          "Cortex garde sur cet appareil jusqu'à quatre versions d'avant par appli."
         )
       );
     }

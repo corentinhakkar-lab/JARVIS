@@ -91,7 +91,7 @@ const voixChoisie = () => {
   ],
   debit = () => (DEBITS.some(d => d[0] === String(reg().debit)) ? reg().debit : 1);
 const essayer = v =>
-  lireVoix(`Bonjour${PRENOM ? " " + PRENOM : ""}. Je suis Jarvis, et voici ma voix.`, "essai:" + v, true, v);
+  lireVoix(`Bonjour${PRENOM ? " " + PRENOM : ""}. Je suis Cortex, et voici ma voix.`, "essai:" + v, true, v);
 /* Des morceaux courts : une lecture de plus de 14 secondes peut s'arrêter en route dans Chrome (même source). */
 function morceaux(x, n = 200) {
   const L = [];
@@ -145,7 +145,7 @@ async function lireVoix(t, id, clic, voix = voixChoisie()) {
         if (clic)
           avis(
             vue === "reglages" && !document.body.classList.contains("causant")
-              ? "Ouvre Jarvis, active le son en haut à droite, puis réessaie."
+              ? "Ouvre Cortex, active le son en haut à droite, puis réessaie."
               : "Active d'abord le son avec le bouton en haut à droite."
           );
         return;

@@ -402,7 +402,7 @@ const calc = k => {
 };
 const operations = ({ du, au, texte, categorie, groupe }) => {
   const s = D("fin");
-  if (!s) throw new Error("Finances pas encore reprises dans Jarvis.");
+  if (!s) throw new Error("Finances pas encore reprises dans Cortex.");
   const nz = x => sansAcc(x || ""),
     cat = new Map(s.o.cats.map(c => [c.id, c]));
   const L = s.o.tx
@@ -432,7 +432,7 @@ const operations = ({ du, au, texte, categorie, groupe }) => {
 };
 const exercice = nom => {
   const s = D("train");
-  if (!s) throw new Error("Entraînement pas encore repris dans Jarvis.");
+  if (!s) throw new Error("Entraînement pas encore repris dans Cortex.");
   const q = sansAcc(nom || ""),
     R = [];
   (s.o.archive || [])
@@ -457,7 +457,7 @@ const exercice = nom => {
 };
 const notes = q => {
   const s = D("hub");
-  if (!s) throw new Error("Dashboard pas encore repris dans Jarvis.");
+  if (!s) throw new Error("Dashboard pas encore repris dans Cortex.");
   q = String(q || "").toLowerCase();
   return {
     source: src(s),

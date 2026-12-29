@@ -185,7 +185,7 @@ function peindreCentre(X = dernierX) {
   );
   dit("#c-d", m ? "toucher pour arrêter" : fait ? `${fait} déjà ${fait > 1 ? "faits" : "fait"}` : "");
   $("#parler").classList.toggle("compte", !!m);
-  $("#parler").setAttribute("aria-label", m ? "Arrêter le minuteur" : "Parler à Jarvis");
+  $("#parler").setAttribute("aria-label", m ? "Arrêter le minuteur" : "Parler à Cortex");
   $("#part").setAttribute("stroke-dasharray", `${(Math.min(1, part) * 100).toFixed(2)} 100`);
   $("#part").style.opacity = part > 0 ? 1 : 0;
   $("#coeur").classList.toggle("compte", !!m);

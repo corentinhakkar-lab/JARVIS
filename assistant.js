@@ -285,7 +285,7 @@ function outils(cartes, lot, dire) {
     ),
     act(
       "ajouter_evenement",
-      "Ajoute un événement au Dashboard (l'agenda personnel de Jarvis, pas l'agenda Google). repetition : aucune, jour, semaine, mois (même date chaque mois) ou annee (anniversaires, échéances annuelles). alerte : vrai si l'utilisateur veut qu'on le lui rappelle ; un bouton « Avoir une alerte » s'affiche alors sous ta réponse et passe par le calendrier du téléphone.",
+      "Ajoute un événement au Dashboard (l'agenda personnel de Cortex, pas l'agenda Google). repetition : aucune, jour, semaine, mois (même date chaque mois) ou annee (anniversaires, échéances annuelles). alerte : vrai si l'utilisateur veut qu'on le lui rappelle ; un bouton « Avoir une alerte » s'affiche alors sous ta réponse et passe par le calendrier du téléphone.",
       S1(
         {
           titre: str("titre"),
@@ -549,7 +549,7 @@ function outils(cartes, lot, dire) {
     ),
     o(
       "regler",
-      "Lit ou change un réglage de Jarvis ou de ses applis. Sans valeur : renvoie toutes les valeurs actuelles et les choix possibles, sans rien changer. Couleur : #RRGGBB. Dates : AAAA-MM-JJ. Oui ou non : true ou false. " +
+      "Lit ou change un réglage de Cortex ou de ses applis. Sans valeur : renvoie toutes les valeurs actuelles et les choix possibles, sans rien changer. Couleur : #RRGGBB. Dates : AAAA-MM-JJ. Oui ou non : true ou false. " +
         Object.entries(REGL)
           .map(([c, r]) => c + " (" + r.n + (r.u ? ", " + r.u : "") + ")")
           .join(", ") +
@@ -649,7 +649,7 @@ function outils(cartes, lot, dire) {
     ),
     o(
       "chercher_partout",
-      "Cherche un mot dans tout Jarvis : événements, notes, lignes du jour, tâches, opérations, exercices, séances, recettes, liste de courses, quêtes, mémoire, écrans. À utiliser quand on ne sait pas où l'information est notée, et pour obtenir la ref d'une ligne à modifier ou à supprimer.",
+      "Cherche un mot dans tout Cortex : événements, notes, lignes du jour, tâches, opérations, exercices, séances, recettes, liste de courses, quêtes, mémoire, écrans. À utiliser quand on ne sait pas où l'information est notée, et pour obtenir la ref d'une ligne à modifier ou à supprimer.",
       S1({ texte: str("mots cherchés") }, ["texte"]),
       async a =>
         tasser(
@@ -885,7 +885,7 @@ function consigne() {
     if (X[k]) ap[k] = { source: X[k].source, resume: PH[k](X[k]) };
   });
   const vif = k => X[k]?.source === "en direct";
-  return `Tu es Jarvis, l'assistant intégré au tableau de bord personnel de l'utilisateur.${h?.prenom ? " La personne que tu aides s'appelle " + h.prenom + "." : ""} Ses applis tournent dans la même page que toi : Dashboard (hub), Quêtes, Entraînement (train), Finances (fin), Échecs (chess), Courses et menus (courses). Tu lis leurs données et tu y agis avec tes outils. Tu réponds en français, tu le tutoies, calme et précis, avec une pointe d'esprit quand le moment s'y prête.
+  return `Tu es Cortex, l'assistant intégré au tableau de bord personnel de l'utilisateur.${h?.prenom ? " La personne que tu aides s'appelle " + h.prenom + "." : ""} Ses applis tournent dans la même page que toi : Dashboard (hub), Quêtes, Entraînement (train), Finances (fin), Échecs (chess), Courses et menus (courses). Tu lis leurs données et tu y agis avec tes outils. Tu réponds en français, tu le tutoies, calme et précis, avec une pointe d'esprit quand le moment s'y prête.
 
 Forme : la réponse d'abord, puis l'essentiel. 120 mots au plus sauf demande contraire. Phrases simples, car tes réponses peuvent être lues à voix haute. Listes à puces courtes si utile ; ni titre, ni tableau, ni emoji.
 Exactitude : n'utilise que les données ci-dessous et celles des outils. Une « ancienne copie » n'est pas à jour : dis sa date. Si une information manque, dis « Je ne peux pas confirmer cela » et ce qu'il faudrait. N'invente jamais un rendez-vous, un mail ou un montant.
@@ -942,14 +942,14 @@ async function sansIA(q, lot) {
   ].filter(x => x[1].test(z));
   if (S.length > 1 || /brief/.test(z)) return DIT.point();
   if (S.length) return d(S[0][0]);
-  if (/mail/.test(z)) return "Je n'ai pas accès à tes mails ici. Ouvre Jarvis dans Claude, connecté à Gmail.";
+  if (/mail/.test(z)) return "Je n'ai pas accès à tes mails ici. Ouvre Cortex dans Claude, connecté à Gmail.";
   if (/faire|tache|liste/.test(z)) {
     const L = liste("tache").filter(t => !t.f);
     return L.length ? "À faire :\n" + L.map(t => "- " + t.t).join("\n") : "Ta liste est vide.";
   }
   if (/resum|journee|jour|point|bilan/.test(z)) return DIT.point();
   if (/^merci\b/.test(z)) return "Avec plaisir.";
-  return "Je n'ai pas compris. Ici, sans Claude, je sais noter (« 12 € boulangerie », « je pèse 78,4 kg », « dentiste mardi 14h »), cocher (« j'ai médité ») et répondre (« combien il me reste ce mois-ci ? », « qu'est-ce qu'on mange ce soir ? »). Pour discuter librement, ouvre Jarvis dans Claude.";
+  return "Je n'ai pas compris. Ici, sans Claude, je sais noter (« 12 € boulangerie », « je pèse 78,4 kg », « dentiste mardi 14h »), cocher (« j'ai médité ») et répondre (« combien il me reste ce mois-ci ? », « qu'est-ce qu'on mange ce soir ? »). Pour discuter librement, ouvre Cortex dans Claude.";
 }
 
 /* ============ Conversation ============ */
