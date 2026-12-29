@@ -441,19 +441,89 @@ const demanderSuite = (texte, fn) => {
   attente1 = { h: Date.now(), fn };
   return texte;
 };
+/* Plusieurs demandes dans un même message : [demande, …], ou null s'il n'y en a qu'une.
+   On ne coupe que devant un morceau qui se suffit : un achat avec son montant, une pesée, un rendez-vous avec son heure. */
+function enchainees(q0) {
+  const q = q0.normalize("NFC").replace(/[’`]/g, "'").trim();
+  if (
+    /\?\s*$/.test(q) ||
+    /^(?:change|corrige|modifie|deplace|decale|supprime|enleve|retire|annule|remplace|remets?|ouvre|affiche|montre|cherche|rappelle|si |combien|est-ce)/.test(
+      plat1(q)
+    )
+  )
+    return null;
+  const argent = p => /\d ?(?:€|euros?\b)/.test(plat1(p)) || /\d €/.test(preparerDepense(p)?.q || ""),
+    achat = p => argent(p) && /[a-z]{3}/.test(plat1(p).replace(/euros?|\bpar\b.*/g, "")),
+    seule = p => achat(p) || /^(?:j'ai|on a|je pese) /.test(plat1(p)) || reperes(p).some(x => x.h && x.i > 2),
+    M = q.split(
+      /^\d/.test(q) // dicté sans virgule : « 12 € boulangerie 5 € pharmacie »
+        ? /(\s*\n\s*|\s*[;,](?!\d)\s*(?:(?:et|puis) )?|\.\s+|\s+(?:et|puis)\s+|\s+(?=\d+(?:[.,]\d{1,2})? ?(?:€|euros?)\s))/i
+        : /(\s*\n\s*|\s*[;,](?!\d)\s*(?:(?:et|puis) )?|\.\s+|\s+(?:et|puis)\s+)/i
+    ),
+    P = [];
+  for (let i = 0; i < M.length; i += 2) {
+    const p = M[i].trim(),
+      avant = i ? M[i - 1] : "";
+    if (!p) continue;
+    if (P.length && seule(p) && seule(P.at(-1).t)) P.push({ t: p, sep: avant });
+    else if (P.length) P.at(-1).t += avant + p;
+    else P.push({ t: p, sep: "" });
+  }
+  if (P.length < 2 || !P.some(p => argent(p.t))) return null;
+  /* Le jour et le compte joint de chaque morceau. */
+  for (const p of P) {
+    const c = plat1(p.t).match(COMPTEJ),
+      J = argent(p.t) ? reperes(p.t).filter(x => x.d) : [];
+    p.compte = c && p.t.slice(c.index, c.index + c[0].length).trim();
+    p.jour = J.length === 1 ? p.t.slice(J[0].i, J[0].f).trim() : J.length ? "?" : "";
+    p.devant = [c && c.index < 4 && "compte", J[0]?.i < 4 && "jour"];
+  }
+  const verbe = new RegExp(`^(?:j'ai|on a|je viens) .*\\b${VERBE}\\b`).test(plat1(P[0].t));
+  if (
+    verbe &&
+    !P.slice(1).every(p => /^\d+(?:[.,]\d{1,2})? ?(?:€|euros?) /i.test(p.t)) &&
+    P.slice(1).every(p => achat(p.t)) &&
+    !P.slice(0, -1).some(p => p.compte || p.jour)
+  )
+    return null; // lu d'un bloc
+  /* « Hier : 12 € boulangerie, 5 € pharmacie », « …, 5 € pharmacie avec le compte joint » : dit une fois, pour tous. */
+  const liste = P.slice(1).every(p => !/[\n.]/.test(p.sep));
+  for (const k of ["compte", "jour"]) {
+    const dits = P.filter(p => p[k]),
+      un = dits.length === 1 && dits[0];
+    if (un && un[k] !== "?" && ((un === P[0] && un.devant.includes(k)) || (un === P.at(-1) && liste)))
+      for (const p of P) if (p !== un && achat(p.t)) p.t += " " + un[k];
+  }
+  return P.map(p => p.t);
+}
+/* Plusieurs questions en attente : Jarvis pose la suivante une fois la première réglée. */
+function uneParUne([un, ...suite]) {
+  attente1 = {
+    ...un.a,
+    h: Date.now(),
+    fn: async (r, lot) => {
+      const t = await un.a.fn(r, lot);
+      if (!t || !suite.length) return t;
+      if (!attente1) return t + "\n" + uneParUne(suite);
+      return uneParUne([{ t, a: attente1 }, ...suite]);
+    }
+  };
+  return un.t;
+}
 /* « 12 € boulangerie », « péage 3,40 € » : la phrase complète d'un achat, ou null. */
 function phraseAchat(q) {
   const s = plat1(q);
   let m;
   if (!(
     (m = s.match(
-      /^(\d+(?:[.,]\d{1,2})?) ?(?:€|euros?)(?: ?(\d{2}))? (?:(?:de|du|des|en|pour|au|aux|a|chez)(?: la| le| les| l')? ?|d'|a l')?([a-z].+)$/
+      /^(\d+(?:[.,]\d{1,2})?) ?(?:€|euros?)(?: ?(\d{2}))? (?:(?:de|du|des|en|pour|au|aux|a|chez)(?: (?:la|le|les)(?= )| l')? ?|d'|a l')?([a-z].+)$/
     )) || (m = s.match(/^([a-z][^\d]*?)(?: pour| a|,| :)? (\d+(?:[.,]\d{1,2})?) ?(?:€|euros?)$/))
   ))
     return null;
   const avant = /^\d/.test(m[1]),
     prix = avant ? m[1] + (m[2] ? "," + m[2] : "") : m[2],
     quoi = avant ? fin1(q, m, 3) : q.slice(0, m[1].length).trim();
+  if (/^(?:(?:les|des|mes|nos) )?courses?$/.test(plat1(quoi))) return `j'ai dépensé ${prix} € en courses`;
   return new RegExp(`^(?:j'|je |on |nous |il |elle |ajoute|note|rappelle)|\\b${VERBE}\\b`).test(plat1(quoi))
     ? null
     : `j'ai payé ${quoi} ${prix} €`;
@@ -1235,11 +1305,20 @@ async function comprendre(q0, lot) {
     const c = await cockpitDit(s, lot);
     if (c !== null) return c;
   }
-  /* « j'ai médité et j'ai acheté du lait » : une demande après l'autre. */
-  const P1 = q.split(/\s*(?:[.;,]|,?\s+(?:et|puis))\s+(?=(?:j'ai|je viens|on a|je n'ai)\s)/i).filter(p => p.trim());
-  if (P1.length > 1) {
-    const R = [];
-    for (const p of P1) R.push((await comprendre(p, lot)) ?? `Je n'ai pas compris « ${p.trim()} ».`);
+  /* « j'ai médité et j'ai acheté du lait », « 12 € boulangerie, 5 € pharmacie » : une demande après l'autre. */
+  const P1 = q.split(/\s*(?:[.;,]|,?\s+(?:et|puis))\s+(?=(?:j'ai|je viens|on a|je n'ai)\s)/i).filter(p => p.trim()),
+    P2 = enchainees(/\n/.test(q0.trim()) ? q0 : q) || (P1.length > 1 ? P1 : null);
+  if (P2) {
+    const R = [],
+      questions = [];
+    attente1 = null;
+    for (const p of P2) {
+      const r = (await comprendre(p, lot)) ?? `Je n'ai pas compris « ${p.trim()} ».`;
+      if (attente1) questions.push({ t: r, a: attente1 });
+      else R.push(r);
+      attente1 = null;
+    }
+    if (questions.length) R.push(uneParUne(questions));
     return R.every(r => /^Je n'ai pas compris/.test(r)) ? null : [...new Set(R)].join("\n");
   }
   const attendue = attente1;
