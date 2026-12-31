@@ -458,7 +458,9 @@ function champVoix() {
     aide = window.claude
       ? "Les voix de Claude. En français, elles peuvent se ressembler."
       : "Les voix françaises que ce navigateur laisse utiliser." +
-        (iOS ? " Une voix téléchargée dans les réglages de l'iPhone n'y figure pas forcément." : "");
+        (iOS
+          ? " Une voix téléchargée n'y figure pas : choisis-la dans Réglages de l'iPhone, Accessibilité, Lire et énoncer (ou Contenu énoncé), Voix, Français, puis prends ici « Celle de mon iPhone »."
+          : "");
   const ligne = ([k, n, x], i) => {
     const id = "essai:" + k;
     return `<div class="voix"><label><input type="radio" name="voix" id="r-vx-${i}" data-r="voix_nom" value="${esc(k)}" ${k === v ? "checked" : ""}><span>${esc(n)}${x ? `<small>${esc(x)}</small>` : ""}</span></label><button type="button" class="b" data-lire="${esc(id)}" aria-label="Écouter, ${esc(n)}">${etat === "parole" && lu === id ? "Arrêter" : "Écouter"}</button></div>`;

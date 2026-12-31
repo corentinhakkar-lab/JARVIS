@@ -54,13 +54,16 @@ function voixFr() {
     (a, b) => !a.q - !b.q || (b.pays === "FR") - (a.pays === "FR") || b.q - a.q || a.nom.localeCompare(b.nom)
   );
 }
-/* [identifiant, nom, détail, à part] ; « » : le choix automatique. */
+/* [identifiant, nom, détail, à part] ; « » : le choix automatique. TEL : aucune voix imposée, l'iPhone prend celle de ses réglages,
+   même téléchargée, que Safari ne montre pas aux pages (à l'essai : developer.apple.com/forums/thread/804648 pour iOS 26). */
+const TEL = "iphone";
 const choixVoix = () => {
   if (window.claude) return tts ? [["", "Celle de mes réglages Claude", ""], ...voixC.map(v => [v, majus(v), ""])] : [];
   const L = voixFr();
   return L.length
     ? [
         ["", "Automatique", L[0].nom + " en ce moment"],
+        ...(iOS ? [[TEL, "Celle de mon iPhone", "choisie dans ses réglages"]] : []),
         ...L.map(x => [
           x.id,
           x.nom,
@@ -158,7 +161,7 @@ async function lireVoix(t, id, clic, voix = voixChoisie()) {
   } else if (window.speechSynthesis && !window.claude) {
     speechSynthesis.cancel();
     const V = voixFr(),
-      v = (V.find(o => o.id === voix) || V[0])?.v,
+      v = voix === TEL ? null : (V.find(o => o.id === voix) || V[0])?.v,
       L = (file = morceaux(x).map(m => {
         const u = new SpeechSynthesisUtterance(m);
         u.lang = v?.lang || "fr-FR";

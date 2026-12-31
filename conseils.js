@@ -224,10 +224,7 @@ function aFaireMaintenant(ici = new Date()) {
       p(t.id, 640, t.t, t.ech < T ? "En retard, " + long(t.ech) : "Pour aujourd'hui", "Fait", "fait=t:" + t.id);
     else p(t.id, 200, t.t, t.ech ? "Pour " + long(t.ech) : "À faire", "Fait", "fait=t:" + t.id);
   if (X.courses) {
-    const x = X.courses,
-      r = x.repas_aujourdhui;
-    if (r && h >= 11 && h < 13.5) p("midi", 580, r.midi, "À midi", "Voir la recette", "recette=" + r.midi);
-    if (r && h >= 17 && h < 20) p("soir", 585, r.soir, "Ce soir", "Voir la recette", "recette=" + r.soir);
+    const x = X.courses; // les plats du jour restent dans Courses, sans relance
     if (j === 5 && h < 20 && x.articles_a_prendre)
       p(
         "courses",
