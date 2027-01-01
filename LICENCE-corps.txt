@@ -1,0 +1,11 @@
+Le corps en 3D (corps-nuit.webp, corps-or.webp, corps3d.js)
+
+Ces fichiers sont dérivés de :
+- "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan"
+- "Z-Anatomy - The open source atlas of anatomy - CC-BY-SA 4.0" (https://www.z-anatomy.com, modèles pris sur https://github.com/LluisV/Z-Anatomy)
+
+Changements : choix et regroupement des muscles, tête, mains et pieds lissés, matières et lumières, rendu en images, contours des muscles.
+
+Ces fichiers, et eux seuls, sont partagés sous la licence Creative Commons Attribution - Partage dans les mêmes conditions 4.0 International :
+https://creativecommons.org/licenses/by-sa/4.0/deed.fr
+Le reste de Cortex n'est pas concerné.

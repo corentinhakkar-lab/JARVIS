@@ -1363,7 +1363,7 @@ const Plus = (() => {
       futur = on && S.progStart > todayStr();
     return `<div class="panel"><div class="tete"><h3>${esc(p.nom)}</h3><span class="feu" style="color:var(--${on ? "ok" : "mut"})">${on ? "Actif" : "Rangé"}</span></div><p class="dim">${esc(sousTitre().replace(/^./, c => c.toUpperCase()))}. ${futur ? "Commence " + jourDit(S.progStart) + "." : on ? (w0 > N ? "Bloc terminé." : `Semaine ${w0} sur ${N}.`) : "Un autre programme est actif."}</p>
       <div class="defile sems">${p.semaines.map(x => `<button type="button" class="${legere(x) ? "leger" : ""}${on && x.n < w0 ? " passe" : ""}" ${x.n === w ? 'aria-current="true"' : ""} data-a="sem:${x.n}"><b>${x.n}</b><small>${x.phase}</small></button>`).join("")}</div><p>${esc(s.txt)}</p><div class="pileb">${on ? `<button type="button" class="btn go" onclick="showScreen('sessions')">Voir mes séances</button>` : `<button type="button" class="btn go" data-a="activer">Reprendre ce programme</button>`}<button type="button" class="btn ghost" data-a="modifier">Changer les critères</button><button type="button" class="btn ghost" data-a="autre">Autre version, mêmes critères</button></div></div>
-      <div class="panel"><h3>Séries par muscle</h3>${carteZones(V, C)}<p class="dim">Prévu sur une semaine normale. Un muscle secondaire compte pour une demi-série.</p></div>${p.alertes?.length ? `<div class="panel"><h3>À savoir</h3>${p.alertes.map(a => `<p class="note">${esc(a)}</p>`).join("")}</div>` : ""}
+      <div class="panel"><h3>Séries par muscle</h3>${carteZones(V, C)}<p class="dim">Prévu sur une semaine normale. Un muscle secondaire compte pour une demi-série.</p>${credit3()}</div>${p.alertes?.length ? `<div class="panel"><h3>À savoir</h3>${p.alertes.map(a => `<p class="note">${esc(a)}</p>`).join("")}</div>` : ""}
       <details class="panel ref"><summary>Pourquoi ces choix</summary><div class="rbody"><ul>${raisons()
         .map(([t, k]) => `<li>${esc(t)}${k ? ` <small>(${source(k)})</small>` : ""}</li>`)
         .join("")}</ul></div></details>`;
@@ -1443,6 +1443,10 @@ const Plus = (() => {
     return V;
   };
   const ciblesZ = () => (surMesure() ? versZones(plan().cibles) : Object.fromEntries(ZONES.map(z => [z.id, 10])));
+  const credit3 = () =>
+    document.documentElement.dataset.armure === "or"
+      ? '<p class="credit3">Corps 3D d\'après BodyParts3D (DBCLS, CC BY-SA 2.1 JP) et Z-Anatomy (CC BY-SA 4.0).</p>'
+      : "";
   const carteZones = (V, C) =>
     `${G.corps(Object.fromEntries(ZONES.flatMap(z => MUS[z.id].map(m => [m, (V[z.id] || 0) / (C[z.id] || 10)]))), "Muscles travaillés")}<div class="vols">${ZONES.map(z => `<div><span>${z.id === "ischios" ? "Ischios, fessiers" : z.label}</span>${jauge((V[z.id] || 0) / (C[z.id] || 10))}<b>${nb(V[z.id] || 0)}<small> / ${C[z.id] || 10}</small></b></div>`).join("")}</div>`;
   function rendreMuscles() {
@@ -1463,7 +1467,7 @@ const Plus = (() => {
         return [w, mins(w)];
       }),
       M = Math.max(1, ...S8.map(x => x[1]));
-    h.innerHTML = `<div class="panel"><div class="tete"><h3>${ui.recul ? "Semaine " + +wid.slice(6) : "Cette semaine"}</h3><div class="puces"><button type="button" class="icobtn" data-a="recul:1" aria-label="Semaine précédente">‹</button><button type="button" class="icobtn" data-a="recul:-1" aria-label="Semaine suivante" ${ui.recul ? "" : "disabled"}>›</button></div></div>${carteZones(V, ciblesZ())}<p class="dim">Séries validées, muscle par muscle. ${surMesure() ? "Les cibles viennent de ton programme." : `Repère : environ 10 séries par muscle et par semaine pour prendre du volume (${source("acsm26")}).`} Un muscle secondaire compte pour une demi-série.</p></div>
+    h.innerHTML = `<div class="panel"><div class="tete"><h3>${ui.recul ? "Semaine " + +wid.slice(6) : "Cette semaine"}</h3><div class="puces"><button type="button" class="icobtn" data-a="recul:1" aria-label="Semaine précédente">‹</button><button type="button" class="icobtn" data-a="recul:-1" aria-label="Semaine suivante" ${ui.recul ? "" : "disabled"}>›</button></div></div>${carteZones(V, ciblesZ())}<p class="dim">Séries validées, muscle par muscle. ${surMesure() ? "Les cibles viennent de ton programme." : `Repère : environ 10 séries par muscle et par semaine pour prendre du volume (${source("acsm26")}).`} Un muscle secondaire compte pour une demi-série.</p>${credit3()}</div>
       <div class="panel"><div class="tete"><h3>Cardio</h3><button type="button" class="btn ghost sm" data-a="activite">Noter une activité</button></div><div class="tete"><b>${nb(c, 0)} min</b><span class="dim">sur ${but}</span></div>${jauge(c / but)}${S8.some(x => x[1]) ? `<div class="bars">${S8.map(([w, v]) => `<div class="bc"><span class="bv">${v || ""}</span><i style="height:${v ? Math.max(4, Math.round((v / M) * 78)) : 0}%;background:var(--or)"></i></div>`).join("")}</div><div class="bw"><span>${S8[0][0].slice(5)}</span><span>${S8[7][0].slice(5)}</span></div>` : ""}<p class="dim">En minutes modérées : une minute soutenue compte double. L'OMS conseille 150 à 300 minutes par semaine aux adultes (${source("oms20")}).</p></div>`;
   }
 

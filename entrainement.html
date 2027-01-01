@@ -965,6 +965,32 @@ body[data-p="mesure"] .p12,
 .corps:not(.mesures) text {
   text-anchor: middle;
 }
+.corps.trois {
+  max-height: 440px;
+}
+.fichex .corps.trois {
+  max-height: 320px;
+}
+.or3 {
+  opacity: var(--p);
+}
+.zone3 {
+  fill: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .or3 {
+    animation: eclaire 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+@keyframes eclaire {
+  from {
+    opacity: 0;
+  }
+}
+.credit3 {
+  font-size: 12px;
+  color: var(--mut);
+}
 .corps text {
   font: 500 14px var(--corps);
   fill: var(--mut);
@@ -1850,6 +1876,7 @@ body:not([data-p="hautbas"]) [data-prog="hautbas"] {
   </div>
 </div>
 
+<script src="corps3d.js"></script>
 <script src="forge.js"></script>
 <script src="sport-plus.js"></script>
 <script>

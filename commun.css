@@ -1030,3 +1030,6 @@ html:has(.sous-onglets:not([hidden])) {
   background: #17120e;
   border-radius: 24px;
 }
+:root[data-armure="or"][data-cadre] :is(.modal-bg, .lvlup, .restover, #ov) {
+  background: rgba(5, 4, 3, 0.78);
+}

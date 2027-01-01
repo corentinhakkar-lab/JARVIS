@@ -1886,7 +1886,31 @@ poignm|Mobilité des poignets|mobE|av||0|1||t|À quatre pattes, appuis légers d
   };
   const miroir = d => `<path d="${d}"/><path d="${d}" transform="translate(200)scale(-1 1)"/>`;
   /* V : { muscle: 0 à 1 }. Une seule teinte, plus ou moins dense. */
+  /* En Or noir, le corps est une image 3D sombre ; la même en or se dévoile muscle par muscle, d'autant plus vive que le muscle a travaillé. */
+  let nCorps = 0;
+  function corps3d(V, titre) {
+    const u = "c3-" + ++nCorps,
+      vue = (S, v, x, n) => {
+        const im = f => `<image href="${f}" x="${x - (v ? 173.33 : 0)}" y="4" width="346.67" height="400"/>`;
+        return (
+          `<clipPath id="${u}-${v}"><rect x="${x}" y="0" width="173.33" height="408"/></clipPath><g clip-path="url(#${u}-${v})">${im("corps-nuit.webp")}</g>` +
+          Object.entries(S)
+            .map(([m, d]) => {
+              const p = borne(V[m] || 0, 0, 1),
+                t = `<title>${MUSCLES[m]}${V[m] != null ? " : " + Math.round(V[m] * 100) + " % de la cible" : ""}</title>`,
+                c = `d="${d}" transform="translate(${x} 4)"`;
+              return p
+                ? `<clipPath id="${u}-${v}-${m}"><path ${c}/></clipPath><g class="or3" clip-path="url(#${u}-${v}-${m})" style="--p:${(0.35 + 0.65 * p).toFixed(2)}">${im("corps-or.webp")}${t}</g>`
+                : `<path class="zone3" ${c}>${t}</path>`;
+            })
+            .join("") +
+          `<text x="${x + 86.67}" y="424">${n}</text>`
+        );
+      };
+    return `<svg class="corps trois" viewBox="6 0 332 430" role="img" aria-label="${esc(titre)}">${vue(CORPS3D.face, 0, 0, "Face")}${vue(CORPS3D.dos, 1, 171, "Dos")}</svg>`;
+  }
   function corps(V, titre) {
+    if (document.documentElement.dataset.armure === "or" && typeof CORPS3D === "object") return corps3d(V, titre);
     const vue = (S, x, n) =>
       `<g transform="translate(${x})"><g class="sil">${miroir(SIL)}</g>${Object.entries(S)
         .map(
