@@ -51,14 +51,52 @@ function serieQuete(d, q, T = jour()) {
   return { n, rate: hier === false && n > 0 };
 }
 
+/* La version deux minutes : celle que tu as écrite, sinon une proposition d'après l'objet de la quête. */
+const PETITES = {
+    coeur: "Deux minutes ensemble, sans téléphone",
+    lotus: "Six respirations lentes",
+    haltere: "Le premier exercice, une seule série",
+    carnet: "Une phrase sur ma journée",
+    livre: "Lire une page",
+    goutte: "Boire un verre d'eau",
+    roi: "Résoudre un problème",
+    pieces: "Noter une dépense",
+    panier: "Écrire trois articles sur la liste",
+    lune: "Poser le téléphone loin du lit",
+    reveil: "Me lever à la première sonnerie",
+    telephone: "Poser le téléphone dans une autre pièce",
+    maison: "Ranger cinq objets",
+    cible: "Ouvrir le dossier et faire la première étape"
+  },
+  petiteDe = d => d.petite || (MOTS.some(([r]) => r.test(sansAcc(d.label))) && PETITES[objetDe(d.label)]) || "Commencer, deux minutes seulement",
+  enMini = (d, q, i) => d.mini?.s === q.week.weekId && !!d.mini.j?.[i];
+
 const tuile = (d, q, t) => {
   const f = d.days?.[t] === true,
-    s = serieQuete(d, q);
-  return `<li><button type="button" class="tuile${f ? " faite" : ""}" id="tu-${esc(d.id)}" data-tuile="${esc(d.id)}" aria-pressed="${f}">
+    s = serieQuete(d, q),
+    manque = !f && s.rate;
+  return `<li><button type="button" class="tuile${f ? " faite" : ""}" id="tu-${esc(d.id)}" data-tuile="${esc(d.id)}" aria-pressed="${f}"${manque ? ' aria-haspopup="dialog"' : ""}>
     ${objet3D(objetDe(d.label))}<svg class="rond-q" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" pathLength="100"/><path d="M12 18.500l4.200 4.200 8-8.700"/></svg>
-    <strong>${esc(d.label)}</strong><small class="${!f && s.rate ? "manque" : ""}">${!f && s.rate ? "Manqué hier" : s.n ? pl(s.n, "jour") + (s.n > 1 ? " tenus" : " tenu") : "À lancer"}</small>
-    <span class="sem" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i class="${d.days?.[i] === true ? "ok" : ""}${i === t ? " auj" : ""}${d.dow?.[i] === false ? " non" : ""}"></i>`).join("")}</span></button></li>`;
+    <strong>${esc(d.label)}</strong><small class="${manque ? "manque" : ""}">${manque ? "Raté hier" : s.n ? pl(s.n, "jour") + (f && enMini(d, q, t) ? ", en 2 min" : "") : "À lancer"}</small>
+    <span class="sem" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i class="${d.days?.[i] === true ? (enMini(d, q, i) ? "ok mini" : "ok") : ""}${i === t ? " auj" : ""}${d.dow?.[i] === false ? " non" : ""}"></i>`).join("")}</span></button>${f ? "" : `<button type="button" class="t-mini" id="dx-${esc(d.id)}" data-deux="${esc(d.id)}" aria-haspopup="dialog" aria-label="Version deux minutes : ${esc(d.label)}">2 min</button>`}</li>`;
 };
+/* Une quête validée s'illumine, puis glisse à la fin ; les autres prennent sa place. */
+function glisser(z, avant, apres, validee) {
+  if (calme.matches || !avant.size) return;
+  for (const b of z.querySelectorAll("[data-tuile]")) {
+    const id = b.dataset.tuile,
+      dx = avant.has(id) ? avant.get(id) - apres.get(id) : 0;
+    if (Math.abs(dx) < 2) continue;
+    const li = b.parentElement;
+    if (validee && dx < 0) li.classList.add("part"); // celle qui part passe au-dessus
+    li.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], {
+      duration: 620,
+      delay: validee ? 480 : 0,
+      fill: "backwards",
+      easing: "cubic-bezier(.45,.05,.15,1)"
+    }).onfinish = () => (li.classList.remove("part"));
+  }
+}
 function peindreTuiles(X) {
   const z = $("#tuiles"),
     q = lireVivant("quetes"),
@@ -66,13 +104,21 @@ function peindreTuiles(X) {
   z.hidden = !bon;
   if (!bon) return;
   const t = wd(new Date()),
-    L = (q.week.dailies || []).filter(d => !d.paused && (!d.dow || d.dow[t] !== false)),
-    x = z.querySelector("ul")?.scrollLeft || 0;
+    fait = d => d.days?.[t] === true,
+    V = (q.week.dailies || []).filter(d => !d.paused && (!d.dow || d.dow[t] !== false)),
+    L = [...V.filter(d => !fait(d)), ...V.filter(fait)], // ce qui reste à faire d'abord
+    x = z.querySelector("ul")?.scrollLeft || 0,
+    ou = () => new Map([...z.querySelectorAll("[data-tuile]")].map(b => [b.dataset.tuile, b.parentElement.getBoundingClientRect().left])),
+    avant = ou(),
+    faites = new Set([...z.querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.tuile));
   poserH(
     z,
     `<div class="tt"><h2>Quêtes du jour</h2><span>${X.quetes.faites} sur ${X.quetes.total}</span><button type="button" class="lien" data-ouvre="quetes:week">Tout voir</button></div><ul>${L.map(d => tuile(d, q, t)).join("")}</ul>`
   );
-  if (x) z.querySelector("ul").scrollLeft = x;
+  const u = z.querySelector("ul");
+  const der = u.children[V.filter(d => !fait(d)).length - 1]; // la dernière encore à faire reste en vue
+  u.scrollLeft = der ? Math.min(x, Math.max(0, der.offsetLeft - u.firstElementChild.offsetLeft)) : x; // même à 0 : le focus rendu à la tuile validée l'emmènerait au bout
+  glisser(z, avant, ou(), L.some(d => fait(d) && avant.has(d.id) && !faites.has(d.id)));
 }
 
 /* La part de la journée déjà faite monte dans la montagne, du pied au sommet. */
@@ -107,19 +153,75 @@ function etincelles(el) {
     ).onfinish = () => e.remove();
   }
 }
-$("#tuiles").addEventListener("click", async e => {
-  const b = e.target.closest("[data-tuile]");
+async function cocherTuile(id, oui, mini) {
+  const b = document.getElementById("tu-" + id),
+    i = wd(new Date());
+  if (b) {
+    b.disabled = true;
+    b.classList.toggle("faite", oui);
+    if (oui) etincelles(b);
+  }
+  await geste(
+    () => (mini ? agir("quetes", "mini", id, i) : agir("quetes", "cocher", id, i, oui)),
+    mini ? r => `${r} : fait en deux minutes, ta journée compte.` : null
+  );
+  const z = document.getElementById("tu-" + id);
+  if (z) {
+    z.disabled = false;
+    z.classList.toggle("faite", z.getAttribute("aria-pressed") === "true");
+  }
+}
+/* La petite fenêtre : le lendemain d'un jour manqué, ou par « 2 min » un mauvais jour. */
+let deuxId = null;
+const queteDe = id => lireVivant("quetes")?.week.dailies.find(d => d.id === id);
+function ouvrirDeux(id) {
+  const q = lireVivant("quetes"),
+    d = queteDe(id);
+  if (!d) return;
+  const s = serieQuete(d, q);
+  deuxId = id;
+  $("#h-dm").textContent = d.label;
+  $("#dm-objet").innerHTML = objet3D(objetDe(d.label));
+  $("#dm-mot").textContent = s.rate
+    ? `Ratée hier. Fais-la aujourd'hui et ${s.n > 1 ? `tes ${s.n} jours comptent` : "ton jour compte"} toujours.`
+    : "Journée compliquée ? Fais la petite version, elle compte aussi.";
+  $("#dm-t").value = petiteDe(d);
+  $("#dm").showModal();
+}
+async function garderPetite() {
+  const id = deuxId,
+    d = id && queteDe(id),
+    v = $("#dm-t").value.trim();
+  if (d && v !== petiteDe(d)) await geste(() => agir("quetes", "petite", id, v));
+}
+$("#dm-t").addEventListener("change", garderPetite);
+$("#dm-t").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    e.target.blur();
+  }
+});
+for (const [b, mini] of [
+  ["#dm-oui", false],
+  ["#dm-mini", true]
+])
+  $(b).onclick = async () => {
+    const id = deuxId;
+    if (!id) return;
+    await garderPetite();
+    deuxId = null;
+    $("#dm").close();
+    cocherTuile(id, true, mini);
+  };
+$("#tuiles").addEventListener("click", e => {
+  const x = e.target.closest("[data-deux]"),
+    b = e.target.closest("[data-tuile]");
+  if (x) return ouvrirDeux(x.dataset.deux);
   if (!b || b.disabled) return;
   const oui = b.getAttribute("aria-pressed") !== "true",
-    i = wd(new Date());
-  b.disabled = true;
-  b.classList.toggle("faite", oui);
-  if (oui) etincelles(b);
-  await geste(() => agir("quetes", "cocher", b.dataset.tuile, i, oui));
-  if (b.isConnected) {
-    b.disabled = false;
-    b.classList.toggle("faite", b.getAttribute("aria-pressed") === "true");
-  }
+    d = queteDe(b.dataset.tuile);
+  if (oui && d && serieQuete(d, lireVivant("quetes")).rate) return ouvrirDeux(d.id);
+  cocherTuile(b.dataset.tuile, oui);
 });
 
 /* La première fois : l'armure est mise, avec de quoi revenir à la précédente. */

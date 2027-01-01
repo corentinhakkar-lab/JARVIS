@@ -151,7 +151,7 @@ function peindreAccueil(force) {
   else if (vif("quetes") || vif("hub")) {
     const j = wd(new Date()),
       h0 = new Date().getHours();
-    if (j === 0 && h0 < 12 && reg().bilan !== semISO(P(plus(T0, -1))))
+    if (j === 0 && h0 < 12 && !revueDue() && reg().bilan !== semISO(P(plus(T0, -1))))
       A +=
         '<section class="alerte ligne"><p>Nouvelle semaine. Regarde d\'abord ce que t\'a appris la dernière.</p><button type="button" class="b" data-bilan>Voir le bilan</button></section>';
   }
@@ -450,6 +450,7 @@ async function jouer(x) {
     id = v.slice(j + 1),
     bon = `Fait : ${x.t}.`;
   if (quoi === "ouvre") ouvrir(k, id);
+  else if (quoi === "revue") ouvrirRevue();
   else if (quoi === "bilan") k === "mois" ? ouvrirBilanMois() : k === "annee" ? ouvrirBilanAnnee() : ouvrirBilan();
   else if (quoi === "noter") {
     const c = $("#noter");

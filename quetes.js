@@ -24,6 +24,35 @@ pont.offrir(
       } catch {}
       return d.label;
     },
+    /* La version deux minutes : le jour compte en entier (XP, série, clôture) ; « mini » retient seulement comment il a été fait, pour la semaine en cours. */
+    mini(id, i) {
+      const nom = this.cocher(id, i, true),
+        d = S.week.dailies.find(d => d.id === id);
+      if (d.mini?.s !== S.week.weekId) d.mini = { s: S.week.weekId, j: [0, 0, 0, 0, 0, 0, 0] };
+      d.mini.j[i] = 1;
+      save();
+      render();
+      return nom;
+    },
+    petite(id, texte) {
+      const d = S.week.dailies.find(d => d.id === id);
+      if (!d) throw new Error("Quête introuvable.");
+      const t = String(texte || "").trim().slice(0, 100);
+      if (t) d.petite = t;
+      else delete d.petite;
+      save();
+      return t;
+    },
+    /* Un changement décidé dans la revue du dimanche : { paused: true } ou { dow: sept jours }. La semaine revue garde ses règles jusqu'à sa clôture ; ensuite le changement s'applique. */
+    ajuster(id, x, sem) {
+      const d = S.week.dailies.find(d => d.id === id);
+      if (!d) throw new Error("Quête introuvable.");
+      if (S.week.weekId === sem) d.apres = x;
+      else Object.assign(d, x);
+      save();
+      render();
+      return d.label;
+    },
     /* Les quêtes qui suivent les pas ou le sommeil : L vient de js/auto.js. */
     auto(L) {
       if (weekPending()) return 0;

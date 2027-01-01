@@ -94,9 +94,9 @@ const LARGE = 360 / BOBINES.length,
       z = c + LARGE / 2 - 2.2,
       g = c - LARGE / 2,
       d = c + LARGE / 2;
-    return `<g class="bobine" id="bob-${b.k}" data-bob="${b.k}" role="button" tabindex="0"><path class="zone" d="${secteur(168, 256, g, d)}"/><path class="bord" d="${arc(175, a, z)}${arc(227, a, z)}"/><path class="vide"/><path class="plein"/><path id="rail-${b.k}" fill="none" d="${bas ? `M${pol(251, d)}A251 251 0 0 0 ${pol(251, g)}` : arc(236, g, d)}"/><text class="nm"><textPath href="#rail-${b.k}" startOffset="50%" text-anchor="middle"><tspan class="n1">${b.n}</tspan><tspan class="lo" dx="8"></tspan><tspan class="co" dx="8"></tspan></textPath></text></g>`;
+    return `<g class="bobine" id="bob-${b.k}" data-bob="${b.k}" role="button" tabindex="0"><path class="zone" d="${secteur(168, 256, g, d)}"/><path class="bord" d="${arc(175, a, z)}${arc(227, a, z)}"/><path class="vide"/><path class="halo" filter="url(#flou)"/><path class="plein"/><path id="rail-${b.k}" fill="none" d="${bas ? `M${pol(251, d)}A251 251 0 0 0 ${pol(251, g)}` : arc(236, g, d)}"/><text class="nm"><textPath href="#rail-${b.k}" startOffset="50%" text-anchor="middle"><tspan class="n1">${b.n}</tspan><tspan class="lo" dx="8"></tspan><tspan class="co" dx="8"></tspan></textPath></text></g>`;
   }).join("");
-  toile.innerHTML = `<defs><radialGradient id="lueur"><stop offset="0" stop-color="var(--or)" stop-opacity=".5"/><stop offset=".55" stop-color="var(--or)" stop-opacity=".16"/><stop offset="1" stop-color="var(--or)" stop-opacity="0"/></radialGradient><radialGradient id="puits"><stop offset=".3" stop-color="var(--fond)" stop-opacity=".82"/><stop offset="1" stop-color="var(--fond)" stop-opacity="0"/></radialGradient></defs>
+  toile.innerHTML = `<defs><radialGradient id="lueur"><stop offset="0" stop-color="var(--or)" stop-opacity=".5"/><stop offset=".55" stop-color="var(--or)" stop-opacity=".16"/><stop offset="1" stop-color="var(--or)" stop-opacity="0"/></radialGradient><filter id="flou" filterUnits="userSpaceOnUse" x="-316" y="-316" width="632" height="632"><feGaussianBlur stdDeviation="9"/></filter><radialGradient id="puits"><stop offset=".3" stop-color="var(--fond)" stop-opacity=".82"/><stop offset="1" stop-color="var(--fond)" stop-opacity="0"/></radialGradient></defs>
     <circle r="312" fill="url(#lueur)" opacity=".5"/><path class="gradue" d="${traits}"/><path id="passe" class="passe"/>${heures}${bobines}<g id="rdv"></g><path id="aiguille" d="M0 -269 7 -256H-7Z"/>
     <circle r="156" class="piste"/><circle r="156" class="jour" id="part" transform="rotate(-90)" pathLength="100" stroke-dasharray="0 100"/>
     <g class="tourne"><circle r="143" class="points"/></g><g class="tourne inv"><path class="arcs" d="${arc(136, 0, 52)}${arc(136, 120, 172)}${arc(136, 240, 292)}"/></g>
@@ -120,6 +120,15 @@ function allumer(i, n) {
     else vide += s;
   }
   const g = $("#bob-" + BOBINES[i].k);
+  if (armure().id === "or") {
+    const z = a + SPIRES * pas,
+      m = bas ? z - n * pas : a + n * pas,
+      lg = n ? (bas ? [m, z] : [a, m]) : null,
+      trait = lg ? arc(200, ...lg) : "";
+    plein = lg ? secteur(...epais(), ...lg) : "";
+    vide = n < SPIRES ? secteur(...epais(), ...(bas ? [a, m] : [m, z])) : "";
+    g.querySelector(".halo").setAttribute("d", trait);
+  }
   g.querySelector(".plein").setAttribute("d", plein);
   g.querySelector(".vide").setAttribute("d", vide);
 }

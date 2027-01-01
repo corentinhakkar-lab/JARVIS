@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="jarvis.css">
 <link rel="stylesheet" href="cockpit.css">
 <link rel="stylesheet" href="or.css">
+<link rel="stylesheet" href="revue.css">
 <script>
 /* La bienvenue du jour, décidée avant le premier affichage : voir js/bienvenue.js. La journée commence à 5 heures. */
 try {
@@ -118,6 +119,8 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)
 </aside>
 
 <dialog id="dx" aria-labelledby="x-titre x-texte"><div><h2 id="x-titre"></h2><p id="x-texte"></p><div class="rang fin" id="x-choix"></div></div></dialog>
+<dialog id="rv" aria-labelledby="rv-h"><div class="rv"><div class="rv-haut"><div id="rv-pas" aria-hidden="true"></div><button type="button" class="rond" id="rv-x" aria-label="Fermer, tes réponses sont gardées">×</button></div><div id="rv-corps" tabindex="-1" autofocus></div><div class="rv-bas"><button type="button" class="b" id="rv-av">Retour</button><button type="button" class="b p" id="rv-ap">Continuer</button></div></div></dialog>
+<dialog id="dm" aria-labelledby="h-dm"><div><div class="tete"><h2 id="h-dm"></h2><button type="button" class="b" data-x>Fermer</button></div><div id="dm-objet" aria-hidden="true"></div><p id="dm-mot"></p><button type="button" class="b p" id="dm-oui" autofocus>Je l'ai faite</button><div class="dm-petite"><label class="fld">Ta version deux minutes<input type="text" id="dm-t" maxlength="100" autocomplete="off" enterkeyhint="done"></label><button type="button" class="b" id="dm-mini">J'ai fait la version deux minutes</button><p class="petit mut">Elle compte comme un jour entier. Modifie-la si elle est encore trop grande.</p></div></div></dialog>
 <dialog id="db" aria-labelledby="h-b"><div><div class="tete"><h2 id="h-b">Bilan de la semaine</h2><button type="button" class="b" data-x>Fermer</button></div><div id="b-corps"></div></div></dialog>
 <dialog id="pa" aria-labelledby="h-pa"><div><div class="tete"><h2 id="h-pa">Je peux me l'offrir ?</h2><button type="button" class="b" data-x>Fermer</button></div><form id="f-pa" class="duo"><label class="fld">Prix (€)<input type="text" inputmode="decimal" id="pa-v" autocomplete="off" placeholder="150"></label><label class="fld">Quoi, si tu veux<input type="text" id="pa-q" autocomplete="off" placeholder="Un casque"></label></form><div id="pa-r" aria-live="polite"></div><button type="button" class="b" id="pa-n" hidden>Noter l'achat</button></div></dialog>
 <dialog id="re" aria-labelledby="h-re"><div><div class="tete"><h2 id="h-re">Chercher partout</h2><button type="button" class="b" data-x>Fermer</button></div><form id="f-re"><input type="search" id="re-q" aria-label="Ce que tu cherches" placeholder="Garage, boulangerie, lasagnes…" autocomplete="off" enterkeyhint="search"></form><div id="re-r"></div></div></dialog>
@@ -148,6 +151,7 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)
 <script src="charges.js"></script>
 <script src="abonnements.js"></script>
 <script src="or.js"></script>
+<script src="revue.js"></script>
 <script src="cockpit.js"></script>
 <script src="bienvenue.js"></script>
 <script src="depart.js"></script>

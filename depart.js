@@ -22,7 +22,12 @@ async function reprendreTextes(X) {
   }
   if (j)
     for (const id in j)
-      if (/^(t-|m-)[a-z0-9]+$/.test(id) && !M[id] && ["tache", "memoire"].includes(j[id]?.k)) mettre(id, j[id]);
+      if (
+        !M[id] &&
+        ((/^(t-|m-)[a-z0-9]+$/.test(id) && ["tache", "memoire"].includes(j[id]?.k)) ||
+          (/^rv-\d{4}-S\d\d$/.test(id) && j[id]?.k === "revue"))
+      )
+        mettre(id, j[id]);
   {
     const r = j?.reglages;
     if (r) {

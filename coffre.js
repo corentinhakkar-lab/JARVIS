@@ -667,7 +667,7 @@ function toutSauver() {
     const o = lireVivant(k);
     if (o) donnees[k] = o;
   }
-  const J = Object.fromEntries(Object.entries(M).filter(([, v]) => ["tache", "memoire", "reglages"].includes(v?.k)));
+  const J = Object.fromEntries(Object.entries(M).filter(([, v]) => ["tache", "memoire", "reglages", "revue"].includes(v?.k)));
   return enregistrer(
     "cortex-sauvegarde-" + jour() + ".json",
     new Blob([JSON.stringify({ app: "jarvis", v: 2, at: new Date().toISOString(), donnees, jarvis: J })], {

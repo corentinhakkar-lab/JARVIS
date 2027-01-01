@@ -244,14 +244,14 @@ function aFaireMaintenant(ici = new Date()) {
       "Résoudre",
       "ouvre=chess:tactique"
     );
-  if (j === 6 && h >= 17 && reg().bilan !== semISO(ici))
+  if (revueDue(ici))
     p(
-      "bilan",
+      "revue",
       610,
-      "Bilan de la semaine",
-      "Quêtes, séances, sommeil, dépenses, et une seule chose à corriger.",
-      "Faire le bilan",
-      "bilan=1"
+      "Revue du dimanche",
+      "Quatre écrans : ta semaine, puis trois choses pour la prochaine.",
+      "Commencer",
+      "revue=1"
     );
   const der = moisAvant(T.slice(0, 7), 1);
   if (ici.getDate() <= 3 && h >= 8 && reg().bilanMois !== der && der >= premierMois())
@@ -506,6 +506,7 @@ function ouvrirBilan() {
       ? `<ul class="bilan">${b.lignes.map(l => `<li><span>${esc(l.nom)}</span><b>${esc(l.v)}</b></li>`).join("")}</ul>`
       : "<p>Aucune donnée pour cette semaine.</p>") +
     (b.lignes.length ? '<button type="button" class="lien" data-liens>Liens entre mes données</button>' : "") +
+    revuesDites() +
     (b.fort ? `<section class="point"><h3>Point fort</h3><p>${esc(b.fort)}</p></section>` : "") +
     (c
       ? `<section class="point"><h3>À corriger</h3><p>${esc(c.faible)}</p><div class="rang">${calc("hub")?.source === "en direct" && !deja ? '<button type="button" class="b p" id="b-pri">En faire ma priorité</button>' : ""}<button type="button" class="b" data-ouvre="${esc(c.ouvre)}">Ouvrir ${esc(APPS[c.ouvre.split(":")[0]].n)}</button></div></section>`

@@ -5,6 +5,7 @@
   initial-value: 0;
 }
 #decor,
+.halo,
 .etincelle {
   display: none;
 }
@@ -154,7 +155,7 @@ html[data-armure="or"] {
   stroke-width: 3;
   stroke-linejoin: round;
   fill: #ffdb92;
-  filter: drop-shadow(0 0 5px var(--or)) drop-shadow(0 0 16px rgba(240, 160, 50, 0.75));
+  filter: none;
 }
 [data-armure="or"] .vide,
 [data-armure="or"] .eteinte .vide {
@@ -171,6 +172,12 @@ html[data-armure="or"] {
 [data-armure="or"] .bobine:is(:hover, :focus-visible, .choisie) .vide {
   fill: #94733a;
   stroke: #94733a;
+}
+[data-armure="or"] .halo {
+  display: block;
+  fill: none;
+  stroke: rgba(246, 166, 54, 0.85);
+  stroke-width: 15;
 }
 [data-armure="or"] #toile .n1 {
   font-weight: 600;
@@ -242,16 +249,15 @@ html[data-armure="or"] {
   gap: 10px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scroll-padding: 16px;
+  overflow-anchor: none;
   scrollbar-width: none;
 }
 [data-armure="or"] #tuiles ul::-webkit-scrollbar {
   display: none;
 }
 [data-armure="or"] #tuiles li {
-  flex: 1 0 136px;
-  scroll-snap-align: start;
+  flex: 1 0 148px;
+  position: relative;
   display: grid;
 }
 [data-armure="or"] .tuile {
@@ -573,7 +579,7 @@ html[data-armure="or"] {
 }
 @container scene (min-width:760px) {
   [data-armure="or"] #tuiles li {
-    flex-basis: 128px;
+    flex-basis: 140px;
   }
 }
 @container scene (min-width:1120px) {
@@ -647,4 +653,72 @@ html[data-armure="or"] {
   [data-armure="or"] #anneaux button {
     background: radial-gradient(closest-side, rgba(7, 6, 5, 0.72), transparent);
   }
+}
+
+/* La version deux minutes */
+[data-armure="or"] .tuile small {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+}
+[data-armure="or"] .t-mini {
+  position: absolute;
+  right: 10px;
+  bottom: 27px;
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(240, 184, 78, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(240, 184, 78, 0.35);
+  color: var(--or2);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+[data-armure="or"] .t-mini::before {
+  content: "";
+  position: absolute;
+  inset: -9px -10px -24px;
+}
+[data-armure="or"] .sem i.mini {
+  opacity: 0.5;
+}
+#dm {
+  width: min(400px, calc(100vw - 24px));
+}
+#dm > div {
+  gap: 14px;
+}
+#dm .tete {
+  align-items: flex-start;
+}
+#dm h2 {
+  font-size: 20px;
+}
+#dm-objet .obj {
+  width: 116px;
+  height: 116px;
+  margin: -4px auto;
+  filter: drop-shadow(0 10px 26px rgba(240, 160, 50, 0.4));
+}
+#dm-mot {
+  text-align: center;
+  text-wrap: balance;
+}
+.dm-petite {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--trait);
+}
+.dm-petite .b {
+  width: 100%;
+}
+
+/* Une quête validée qui glisse vers la fin : opaque, pour passer devant les autres */
+[data-armure="or"] #tuiles li.part {
+  z-index: 2;
+  border-radius: 18px;
+  background: #1c150c;
 }

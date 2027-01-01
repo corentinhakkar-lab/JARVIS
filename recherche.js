@@ -249,6 +249,7 @@ async function fonds() {
     "Écrans",
     "ecran ouvrir",
     [
+      ["Revue du dimanche", "Accueil", () => ouvrirRevue()],
       ["Bilan de la semaine", "Accueil", ouvrirBilan],
       ["Bilan du mois", "Accueil", () => ouvrirBilanMois()],
       ["Bilan de l'année", "Accueil", () => ouvrirBilanAnnee()],

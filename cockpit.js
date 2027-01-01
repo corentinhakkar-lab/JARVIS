@@ -563,6 +563,11 @@ async function cockpitDit(s, lot) {
       ? "Mode discret : les montants sont floutés sur l'accueil, dans les bilans et dans la conversation. Tes applis les montrent toujours."
       : "Les montants sont de nouveau visibles.";
   }
+  if (/^(?:fais|faire|lance|ouvre|commence|on fait)?(?:-moi)? ?(?:la |ma )?revue(?: d(?:u dimanche|e (?:la |ma )?semaine))?$/.test(s)) {
+    if (!revueSemaine()) return "Je n'ai pas encore de quêtes notées pour cette semaine.";
+    ouvrirRevue();
+    return "J'ouvre ta revue.";
+  }
   if (/^(?:arrete|stoppe|annule|coupe|enleve) (?:le |mon )?minuteur$/.test(s)) {
     if (!minuteur) return "Aucun minuteur en cours.";
     arreterMinuteur();

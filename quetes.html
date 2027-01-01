@@ -558,6 +558,9 @@
     transform: translate(-50%, -44px);
   }
 }
+.day.on.mini {
+  opacity: 0.55;
+}
 </style></head>
 <body>
 <main>
@@ -1827,7 +1830,7 @@ function renderWeek() {
       const cells = d.days
         .map(
           (v, i) =>
-            `<span class="day ${v === true ? "on" : v === "ko" ? "ko" : ""}${i === todayIdx && !_pending ? " today" : ""}" role="button" tabindex="0" onclick="toggleDay(${di},${i})" title="${dn[i]}${v === true ? " \u2014 valid\u00e9" : v === "ko" ? " \u2014 non valid\u00e9" : ""}">${v === "ko" ? "\u2715" : dn[i]}</span>`
+            `<span class="day ${v === true ? (enMini(d, i) ? "on mini" : "on") : v === "ko" ? "ko" : ""}${i === todayIdx && !_pending ? " today" : ""}" role="button" tabindex="0" onclick="toggleDay(${di},${i})" title="${dn[i]}${v === true ? (enMini(d, i) ? " \u2014 version deux minutes" : " \u2014 valid\u00e9") : v === "ko" ? " \u2014 non valid\u00e9" : ""}">${v === "ko" ? "\u2715" : dn[i]}</span>`
         )
         .join("");
       const n = d.days.filter(v => v === true).length;
@@ -2127,6 +2130,7 @@ function linkApply(id, dt, dl) {
 function linkBump(id, i, dl) {
   linkApply(id, dayDate(i), dl);
 }
+const enMini = (d, i) => d.mini?.s === S.week.weekId && !!d.mini.j?.[i];
 function toggleDay(di, i) {
   const d = S.week.dailies[di];
   const cur = d.days[i];
@@ -2134,6 +2138,7 @@ function toggleDay(di, i) {
   const _isPast = weekPending() || i < _todayIdx;
   const next = _isPast ? (cur === true ? "ko" : true) : cur === true ? "ko" : cur === "ko" ? false : true;
   d.days[i] = next;
+  if (d.mini?.j) d.mini.j[i] = 0; // « version deux minutes » : reposée par l'action mini
   if (next === true && cur !== true) linkBump(d.id, i, 1);
   else if (cur === true && next !== true) linkBump(d.id, i, -1);
   sfx(next === true ? "tick" : "untick");
@@ -2432,7 +2437,11 @@ function performClose(wid, wk, x) {
     dl: S.week.dailies.map(d => d.label),
     ...wk.stats
   });
-  S.week.dailies.forEach(d => (d.days = [false, false, false, false, false, false, false]));
+  S.week.dailies.forEach(d => {
+    d.days = [false, false, false, false, false, false, false];
+    if (d.apres) Object.assign(d, d.apres); // décidé dans la revue du dimanche
+    delete d.apres;
+  });
   S.week.weeklies.forEach(q => (q.current = 0));
   S.week.weekId = isoWeekId(new Date()); // nouvelle semaine active = semaine courante
   S.weekCounter = (S.weekCounter || 0) + 1;
@@ -2659,6 +2668,7 @@ function openDailyModal(id) {
   m.innerHTML = `<h2>${q ? "Modifier la" : "Nouvelle"} quête du jour</h2>
     <div class="grid">
       <label class="fld">Intitulé<input id="dq-label" value="${q ? esc(q.label) : ""}" placeholder="Ex: Boire 2 L d'eau"></label>
+      <label class="fld">Version deux minutes, pour les mauvais jours<input id="dq-petite" maxlength="100" value="${q?.petite ? esc(q.petite) : ""}" placeholder="Ex: Boire un verre d'eau"></label>
       ${edHTML()}
       ${autoHTML(q)}
       ${pauseHTML(q, true)}
@@ -2677,8 +2687,11 @@ function openDailyModal(id) {
     if (a === null) return;
     const E = edResult();
     const xp = E.xp !== null ? E.xp : q.xp;
+    const petite = document.getElementById("dq-petite").value.trim();
     if (q) {
       q.label = label;
+      if (petite) q.petite = petite;
+      else delete q.petite;
       q.xp = xp;
       q.statRewards = E.rew;
       q.moment = E.moment;
@@ -2695,6 +2708,7 @@ function openDailyModal(id) {
         moment: E.moment,
         ...readPause(true),
         ...(a && { auto: a }),
+        ...(petite && { petite }),
         days: [false, false, false, false, false, false, false]
       });
     }
