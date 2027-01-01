@@ -833,6 +833,16 @@ tbody tr:last-child td {
   background: color-mix(in srgb, var(--or) 12%, transparent);
 }
 
+/* Un champ d'une phrase qui montre tout son texte */
+textarea.pousse {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  overflow: hidden;
+  resize: none;
+  line-height: 1.4;
+}
+
 /* Fenêtres et messages */
 .modal-bg,
 .lvlup,
@@ -873,6 +883,38 @@ tbody tr:last-child td {
 }
 .modal :is(input:not([type="checkbox"], [type="color"]), select, textarea) {
   width: 100%;
+}
+/* Le titre et la croix restent en haut quand la fenêtre défile */
+.modal > .fen-tete {
+  position: sticky;
+  top: -20px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -20px -20px 10px;
+  padding: 14px 14px 10px 20px;
+  background: inherit;
+}
+.modal > .fen-tete h2 {
+  margin: 0;
+}
+.fen-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--ligne);
+  border-radius: 50%;
+  background: var(--fond);
+  color: var(--texte);
+}
+.fen-x svg {
+  width: 20px;
+  height: 20px;
 }
 .modal > .row:last-child {
   margin-top: 16px;

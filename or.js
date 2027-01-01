@@ -172,6 +172,18 @@ async function cocherTuile(id, oui, mini) {
   }
 }
 /* La petite fenêtre : le lendemain d'un jour manqué, ou par « 2 min » un mauvais jour. */
+/* Un champ d'une phrase : il grandit pour montrer tout le texte, et Entrée le valide */
+const hausser = t => {
+  t.style.height = "auto";
+  t.style.height = t.scrollHeight + t.offsetHeight - t.clientHeight + "px";
+};
+document.addEventListener("input", e => e.target.matches?.("textarea.pousse") && hausser(e.target));
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || !e.target.matches?.("textarea.pousse")) return;
+  e.preventDefault();
+  e.target.blur();
+});
+addEventListener("resize", () => document.querySelectorAll("textarea.pousse").forEach(t => t.offsetParent && hausser(t)));
 let deuxId = null;
 const queteDe = id => lireVivant("quetes")?.week.dailies.find(d => d.id === id);
 function ouvrirDeux(id) {
@@ -187,20 +199,15 @@ function ouvrirDeux(id) {
     : "Journée compliquée ? Fais la petite version, elle compte aussi.";
   $("#dm-t").value = petiteDe(d);
   $("#dm").showModal();
+  hausser($("#dm-t"));
 }
 async function garderPetite() {
   const id = deuxId,
     d = id && queteDe(id),
-    v = $("#dm-t").value.trim();
+    v = $("#dm-t").value.replace(/\s+/g, " ").trim();
   if (d && v !== petiteDe(d)) await geste(() => agir("quetes", "petite", id, v));
 }
 $("#dm-t").addEventListener("change", garderPetite);
-$("#dm-t").addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    e.target.blur();
-  }
-});
 for (const [b, mini] of [
   ["#dm-oui", false],
   ["#dm-mini", true]

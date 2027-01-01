@@ -2668,7 +2668,7 @@ function openDailyModal(id) {
   m.innerHTML = `<h2>${q ? "Modifier la" : "Nouvelle"} quête du jour</h2>
     <div class="grid">
       <label class="fld">Intitulé<input id="dq-label" value="${q ? esc(q.label) : ""}" placeholder="Ex: Boire 2 L d'eau"></label>
-      <label class="fld">Version deux minutes, pour les mauvais jours<input id="dq-petite" maxlength="100" value="${q?.petite ? esc(q.petite) : ""}" placeholder="Ex: Boire un verre d'eau"></label>
+      <label class="fld">Version deux minutes, pour les mauvais jours<textarea id="dq-petite" rows="2" maxlength="100" style="resize:none" placeholder="Ex: Boire un verre d'eau">${q?.petite ? esc(q.petite) : ""}</textarea></label>
       ${edHTML()}
       ${autoHTML(q)}
       ${pauseHTML(q, true)}
@@ -2687,7 +2687,7 @@ function openDailyModal(id) {
     if (a === null) return;
     const E = edResult();
     const xp = E.xp !== null ? E.xp : q.xp;
-    const petite = document.getElementById("dq-petite").value.trim();
+    const petite = document.getElementById("dq-petite").value.replace(/\s+/g, " ").trim();
     if (q) {
       q.label = label;
       if (petite) q.petite = petite;

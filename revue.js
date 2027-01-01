@@ -138,7 +138,7 @@ const ECRANS = [
     return `<h2 id="rv-h">Qu'est-ce qui a gêné ?</h2><textarea id="rv-gene" rows="3" maxlength="600" aria-label="Ce qui a gêné" placeholder="Fatigue, imprévu, horaire…">${esc(R.gene)}</textarea>
       ${
         f
-          ? `<h3>${esc(f.nom)}</h3><p class="mut">Ta quête la moins tenue : ${f.a} fois sur ${f.b}. On change quoi ?</p><div class="rv-choix" role="radiogroup" aria-label="Changer cette quête">${o("garder", "La garder telle quelle", "Elle me va, c'était la semaine.")}${o("moins", "Moins de jours", "Seulement ceux que je peux tenir.")}<div class="rv-sous" id="rv-moins" ${R.choix === "moins" ? "" : "hidden"}>${JC.map((n, i) => `<button type="button" class="rv-j" data-dow="${i}" aria-pressed="${!!R.dow[i]}" aria-label="${JSEM[i]}">${n}</button>`).join("")}</div>${o("petite", "Une version plus petite", "Deux minutes, les mauvais jours.")}<div class="rv-sous" id="rv-petite" ${R.choix === "petite" ? "" : "hidden"}><input type="text" id="rv-pt" maxlength="100" aria-label="Ta version deux minutes" value="${esc(R.petite)}" autocomplete="off"></div>${o("pause", "La mettre en pause", "Tu la reprends quand tu veux dans Quêtes.")}</div>
+          ? `<h3>${esc(f.nom)}</h3><p class="mut">Ta quête la moins tenue : ${f.a} fois sur ${f.b}. On change quoi ?</p><div class="rv-choix" role="radiogroup" aria-label="Changer cette quête">${o("garder", "La garder telle quelle", "Elle me va, c'était la semaine.")}${o("moins", "Moins de jours", "Seulement ceux que je peux tenir.")}<div class="rv-sous" id="rv-moins" ${R.choix === "moins" ? "" : "hidden"}>${JC.map((n, i) => `<button type="button" class="rv-j" data-dow="${i}" aria-pressed="${!!R.dow[i]}" aria-label="${JSEM[i]}">${n}</button>`).join("")}</div>${o("petite", "Une version plus petite", "Deux minutes, les mauvais jours.")}<div class="rv-sous" id="rv-petite" ${R.choix === "petite" ? "" : "hidden"}><textarea id="rv-pt" class="pousse" rows="1" maxlength="100" aria-label="Ta version deux minutes" autocomplete="off" enterkeyhint="done">${esc(R.petite)}</textarea></div>${o("pause", "La mettre en pause", "Tu la reprends quand tu veux dans Quêtes.")}</div>
           <p class="petit mut">Moins de jours et pause s'appliquent après la clôture de la semaine, sans toucher à tes XP.</p>`
           : `<p>Toutes tes quêtes sont tenues à 85 % ou plus : rien à changer.</p>`
       }`;
@@ -154,7 +154,7 @@ const ECRANS = [
             .join("")}</div>${R.trois
             .map(
               (x, i) =>
-                `<div class="rv-chose" role="group" aria-label="Chose ${i + 1}"><input type="text" data-c="t" data-n="${i}" maxlength="120" value="${esc(x.t)}" placeholder="${["Appeler 2 contacts pour CHK", "Une séance à la maison", "Une sortie en famille"][i]}" aria-label="Quoi" autocomplete="off"><select data-c="d" data-n="${i}" aria-label="Jour">${J.map(d => `<option value="${d}" ${d === x.d ? "selected" : ""}>${esc(majus(JSEM[wd(P(d))]))} ${+d.slice(8)}</option>`).join("")}</select><input type="time" data-c="h" data-n="${i}" value="${esc(x.h)}" aria-label="Heure"></div>`
+                `<div class="rv-chose" role="group" aria-label="Chose ${i + 1}"><textarea class="pousse" rows="1" data-c="t" data-n="${i}" maxlength="120" placeholder="${["Appeler 2 contacts pour CHK", "Une séance à la maison", "Une sortie en famille"][i]}" aria-label="Quoi" autocomplete="off" enterkeyhint="done">${esc(x.t)}</textarea><select data-c="d" data-n="${i}" aria-label="Jour">${J.map(d => `<option value="${d}" ${d === x.d ? "selected" : ""}>${esc(majus(JSEM[wd(P(d))]))} ${+d.slice(8)}</option>`).join("")}</select><input type="time" data-c="h" data-n="${i}" value="${esc(x.h)}" aria-label="Heure"></div>`
             )
             .join("")}<p class="petit mut">Une seule suffit si la semaine est chargée.</p>`
         : "<p>Reprends d'abord tes données de Journée pour pouvoir planifier.</p>"
@@ -169,6 +169,7 @@ function peindreRevue(haut) {
   $("#rv-av").style.visibility = R.pas ? "visible" : "hidden";
   $("#rv-ap").textContent = R.pas === 3 ? "Terminer" : "Continuer";
   document.documentElement.style.setProperty("--part-jour", ((R.pas + 1) / 4).toFixed(2));
+  document.querySelectorAll("#rv-corps .pousse").forEach(t => t.offsetParent && hausser(t));
   if (haut) $("#rv-corps").scrollTop = 0;
 }
 function ouvrirRevue() {
@@ -289,11 +290,12 @@ $("#rv-corps").addEventListener("input", e => {
   const x = e.target;
   if (x.id === "rv-bien") R.bien = x.value;
   else if (x.id === "rv-gene") R.gene = x.value;
-  else if (x.id === "rv-pt") R.petite = x.value;
+  else if (x.id === "rv-pt") R.petite = x.value.replace(/\s+/g, " ");
   else if (x.name === "rv-c") {
     R.choix = x.value;
     $("#rv-moins").hidden = R.choix !== "moins";
     $("#rv-petite").hidden = R.choix !== "petite";
+    if (R.choix === "petite") hausser($("#rv-pt"));
   } else if (x.dataset.c) R.trois[x.dataset.n][x.dataset.c] = x.value;
   brouillon();
 });

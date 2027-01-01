@@ -5694,6 +5694,17 @@ new MutationObserver(() => {
   const m = document.getElementById("modal");
   m.classList.toggle("exm-on", !!m.querySelector(":scope>h2.exm-h"));
   m.classList.toggle("bdm-on", !!m.querySelector(":scope>#bl-rows"));
+  /* une croix toujours visible, même quand la fenêtre est plus haute que l'écran */
+  const t = m.querySelector(":scope>h2:first-child:not(.exm-h)");
+  if (!t || t.textContent === "Confirmation") return;
+  const d = document.createElement("div");
+  d.className = "fen-tete";
+  t.replaceWith(d);
+  d.append(t);
+  d.insertAdjacentHTML(
+    "beforeend",
+    '<button type="button" class="fen-x" aria-label="Fermer" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+  );
 }).observe(document.getElementById("modal"), { childList: true });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
