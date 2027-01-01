@@ -1888,7 +1888,9 @@ poignm|Mobilité des poignets|mobE|av||0|1||t|À quatre pattes, appuis légers d
   /* V : { muscle: 0 à 1 }. Une seule teinte, plus ou moins dense. */
   /* En Or noir, le corps est une image 3D sombre ; la même en or se dévoile muscle par muscle, d'autant plus vive que le muscle a travaillé. */
   let nCorps = 0;
-  function corps3d(V, titre) {
+  const eclat = p => (p > 0 ? 0.35 + 0.65 * borne(p, 0, 1) : 0).toFixed(2);
+  /* vif : tous les muscles sont là, même éteints, pour s'allumer sur place pendant la séance (data-m). */
+  function corps3d(V, titre, vif) {
     const u = "c3-" + ++nCorps,
       vue = (S, v, x, n) => {
         const im = f => `<image href="${f}" x="${x - (v ? 173.33 : 0)}" y="4" width="346.67" height="400"/>`;
@@ -1899,18 +1901,19 @@ poignm|Mobilité des poignets|mobE|av||0|1||t|À quatre pattes, appuis légers d
               const p = borne(V[m] || 0, 0, 1),
                 t = `<title>${MUSCLES[m]}${V[m] != null ? " : " + Math.round(V[m] * 100) + " % de la cible" : ""}</title>`,
                 c = `d="${d}" transform="translate(${x} 4)"`;
-              return p
-                ? `<clipPath id="${u}-${v}-${m}"><path ${c}/></clipPath><g class="or3" clip-path="url(#${u}-${v}-${m})" style="--p:${(0.35 + 0.65 * p).toFixed(2)}">${im("corps-or.webp")}${t}</g>`
+              return p || vif
+                ? `<clipPath id="${u}-${v}-${m}"><path ${c}/></clipPath><g class="or3" data-m="${m}" clip-path="url(#${u}-${v}-${m})" style="--p:${eclat(p)}">${im("corps-or.webp")}${t}</g>`
                 : `<path class="zone3" ${c}>${t}</path>`;
             })
             .join("") +
-          `<text x="${x + 86.67}" y="424">${n}</text>`
+          (vif ? "" : `<text x="${x + 86.67}" y="424">${n}</text>`)
         );
       };
-    return `<svg class="corps trois" viewBox="6 0 332 430" role="img" aria-label="${esc(titre)}">${vue(CORPS3D.face, 0, 0, "Face")}${vue(CORPS3D.dos, 1, 171, "Dos")}</svg>`;
+    return `<svg class="corps trois${vif ? " vif" : ""}" viewBox="6 0 332 ${vif ? 408 : 430}" role="img" aria-label="${esc(titre)}">${vue(CORPS3D.face, 0, 0, "Face")}${vue(CORPS3D.dos, 1, 171, "Dos")}</svg>`;
   }
+  const en3d = () => document.documentElement.dataset.armure === "or" && typeof CORPS3D === "object";
   function corps(V, titre) {
-    if (document.documentElement.dataset.armure === "or" && typeof CORPS3D === "object") return corps3d(V, titre);
+    if (en3d()) return corps3d(V, titre);
     const vue = (S, x, n) =>
       `<g transform="translate(${x})"><g class="sil">${miroir(SIL)}</g>${Object.entries(S)
         .map(
@@ -2070,6 +2073,9 @@ poignm|Mobilité des poignets|mobE|av||0|1||t|À quatre pattes, appuis légers d
     tempsForce,
     borne,
     corps,
+    corps3d,
+    en3d,
+    eclat,
     MESURES,
     silhouetteMesures,
     courbe,

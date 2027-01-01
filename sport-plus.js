@@ -1443,6 +1443,55 @@ const Plus = (() => {
     return V;
   };
   const ciblesZ = () => (surMesure() ? versZones(plan().cibles) : Object.fromEntries(ZONES.map(z => [z.id, 10])));
+  /* ---------- Le corps pendant la séance ---------- */
+  /* Par zone : [séries faites, séries prévues]. Un muscle secondaire compte pour une demi-série, comme dans le suivi de la semaine. */
+  const zonesSeance = () => {
+    const Z = {};
+    for (const e of S.active?.exos || [])
+      for (const z in e.zones || {}) {
+        const k = e.zones[z] / 2,
+          t = (Z[z] ??= [0, 0]);
+        t[0] += k * e.sets.filter(okSet).length;
+        t[1] += k * e.sets.length;
+      }
+    for (const z in Z) if (!Z[z][1]) delete Z[z];
+    return Z;
+  };
+  const partsSeance = Z => Object.fromEntries(Object.entries(Z).flatMap(([z, [a, b]]) => (MUS[z] || []).map(m => [m, a / b])));
+  /* Le petit corps de la barre : il reste en place d'un rendu à l'autre, pour que le muscle s'allume sous tes yeux. */
+  function corpsSeance() {
+    const h = el("t-corps");
+    if (!h) return;
+    const Z = zonesSeance(),
+      V = partsSeance(Z),
+      vu = Object.keys(Z).length > 0,
+      d = G.en3d();
+    h.hidden = !vu;
+    el("t-livebar").classList.toggle("aveccorps", vu);
+    if (!vu) return void (h.innerHTML = "");
+    h.setAttribute("aria-label", "Muscles de la séance, voir le détail");
+    if (!d) return void (h.innerHTML = G.corps(V, ""));
+    const neuf = !h.querySelector(".vif");
+    if (neuf) h.innerHTML = G.corps3d(V, "", true);
+    for (const g of h.querySelectorAll("[data-m]")) {
+      const p = V[g.dataset.m],
+        o = p === undefined ? 0 : p ? +G.eclat(p) : 0.13, // prévu mais pas commencé : une lueur
+        av = +g.dataset.o || 0;
+      g.dataset.o = o;
+      g.style.setProperty("--p", o);
+      if (!neuf && p && o > av && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        g.animate?.([{ opacity: av }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.6 }, { opacity: o }], { duration: 1500, easing: "ease-out" });
+    }
+  }
+  function detailCorps() {
+    const Z = zonesSeance();
+    fenetre(
+      "Muscles de la séance",
+      `<div class="fichex">${G.corps(partsSeance(Z), "Muscles de la séance")}<div class="vols">${ZONES.filter(z => Z[z.id])
+        .map(z => `<div><span>${z.id === "ischios" ? "Ischios, fessiers" : z.label}</span>${jauge(Z[z.id][0] / Z[z.id][1])}<b>${nb(Z[z.id][0])}<small> / ${nb(Z[z.id][1])}</small></b></div>`)
+        .join("")}</div><p class="dim">Séries validées sur séries prévues. Un muscle secondaire compte pour une demi-série.</p>${credit3()}<div class="pileb"><button type="button" class="btn" onclick="closeModal()">Revenir à la séance</button></div></div>`
+    );
+  }
   const credit3 = () =>
     document.documentElement.dataset.armure === "or"
       ? '<p class="credit3">Corps 3D d\'après BodyParts3D (DBCLS, CC BY-SA 2.1 JP) et Z-Anatomy (CC BY-SA 4.0).</p>'
@@ -2019,6 +2068,8 @@ const Plus = (() => {
     rendre,
     profil,
     pas,
-    seances
+    seances,
+    corpsSeance,
+    detailCorps
   };
 })();
