@@ -504,6 +504,16 @@ const Plus = (() => {
   /* ---------- Pendant la séance ---------- */
   const pas = () => +S.pas || 2.5,
     nbk = x => String(Math.round(x * 100) / 100);
+  /* Les haltères de la maison : un seul à 20 kg, ou deux à 14 kg (charge notée par haltère). null : pas de limite connue. */
+  const HALTERES = { un: 20, deux: 14 };
+  function maxHaltere(e) {
+    if (S.active?.loc !== "bureau" || S.active.mesure || exEL(e) || exBW(e)) return null;
+    const n = sans(e.name);
+    if (/barre|poulie|machine|presse/.test(n)) return null;
+    return !/unilateral|un haltere|espagnol/.test(n) && /halteres|superset|curl|elevation|oiseau/.test(n)
+      ? HALTERES.deux
+      : HALTERES.un;
+  }
   /* La suite logique de la dernière fois : des répétitions d'abord, de la charge ensuite. */
   function proposer(e, leger) {
     const lp = lastExoPerf(e.name);
@@ -537,9 +547,13 @@ const Plus = (() => {
     }
     const w = Math.max(0, ...lp.sets.map(s => parseFloat(s.w) || 0));
     if (!w && !exBW(e)) return null;
+    const max = maxHaltere(e),
+      auMax = max && w >= max; // plus rien à ajouter : une répétition de plus
     const sets = plein
       ? w
-        ? rep(() => ({ w: nbk(w + pas()), r: String(lo) }))
+        ? auMax
+          ? rep(s => ({ w: String(s.w), r: String(+s.r + 1) }))
+          : rep(() => ({ w: nbk(Math.min(w + pas(), max || Infinity)), r: String(lo) }))
         : rep(s => ({ w: "", r: String(+s.r + 1) }))
       : rep(s => ({
           w: s.w === "" || s.w == null ? "" : String(s.w),
@@ -1977,6 +1991,7 @@ const Plus = (() => {
     remplacer,
     depuisBiblio,
     proposer,
+    maxHaltere,
     aRemplir,
     remplir,
     enchaine,

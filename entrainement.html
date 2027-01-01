@@ -1538,9 +1538,9 @@ body:not([data-p="hautbas"]) [data-prog="hautbas"] {
   <div class="panel" data-prog="maison"><h3>Principes du programme</h3>
     <p class="muted">
     <b>Format :</b> 3 séances de 60' à la maison (≈ 8' d'échauffement + ≈ 50' de travail), <b>corps entier</b> : chaque muscle est travaillé 2 à 3 fois par semaine.<br>
-    <b>Matériel :</b> haltères réglables (2 × 12 kg ou 1 × 16 kg) et élastiques. Ni barre ni banc : une chaise et le canapé servent d'appui. Les élastiques s'ancrent en hauteur (porte) ou en bas (pied de meuble lourd).<br>
+    <b>Matériel :</b> haltères réglables (2 × 14 kg ou 1 × 20 kg) et élastiques. Ni barre ni banc : une chaise et le canapé servent d'appui. Les élastiques s'ancrent en hauteur (porte) ou en bas (pied de meuble lourd).<br>
     <b>Choix du programme :</b> ni squat complet ni saut, pour ménager les chevilles. Les jambes passent par des exercices où le tibia reste vertical ou où c'est la hanche qui travaille : squat espagnol, SDT roumain, pont fessier, leg extension et leg curl élastiques, plus la fente bulgare limitée à l'amplitude que ta cheville permet.<br>
-    <b>Charges légères :</b> avec 12-16 kg, beaucoup de séries se feront entre 12 et 25 reps. Pour la prise de muscle, ça marche si la série se termine près de l'échec (RIR 0-2) : charges légères et lourdes donnent une hypertrophie comparable (Schoenfeld et al. 2017, méta-analyse, JSCR 31(12)). La force maximale, elle, progresse davantage avec des charges lourdes : elle reviendra en salle. À 20 % du max, c'est moins efficace qu'entre 40 et 80 % (Lasevicius et al. 2018, EJSS 18(6)) : d'où les variantes plus dures plutôt que des reps à l'infini.<br>
+    <b>Charges légères :</b> avec 14-20 kg, beaucoup de séries se feront entre 12 et 25 reps. Pour la prise de muscle, ça marche si la série se termine près de l'échec (RIR 0-2) : charges légères et lourdes donnent une hypertrophie comparable (Schoenfeld et al. 2017, méta-analyse, JSCR 31(12)). La force maximale, elle, progresse davantage avec des charges lourdes : elle reviendra en salle. À 20 % du max, c'est moins efficace qu'entre 40 et 80 % (Lasevicius et al. 2018, EJSS 18(6)) : d'où les variantes plus dures plutôt que des reps à l'infini.<br>
     <b>Progression, dans cet ordre :</b> ① des reps dans la fourchette ② haut de fourchette sur toutes les séries au RIR cible → haltère +1 cran ③ charge max atteinte → durcis : descente en 3", pause, unilatéral, élastique en plus, variante plus dure. L'appli te le rappelle (en vert ou en orange).<br>
     <b>Gain de temps :</b> supersets sur l'isolation — à volume égal, ils réduisent nettement la durée de séance (Iversen et al. 2021, revue, Sports Med 51(10)).<br>
     <b>Volume hebdo (séries directes) :</b> épaules 12 · dos 11 (+ face pull et oiseau) · pectoraux 10 · quadriceps 9 et ischios/fessiers 9 · biceps 6 · triceps 6 · abdos 6 · mollets 3. Tous au-dessus du minimum d'environ 4 séries par muscle et par semaine retenu par Iversen et al. 2021.</p>
@@ -2133,7 +2133,7 @@ function defaultMaison() {
             "Rowing unilatéral haltère (appui chaise)",
             "4 × 10-15 / bras",
             '45"',
-            'RIR 1-2 · 16 kg · enchaîne bras gauche / bras droit, 45" après les deux',
+            "RIR 1-2 · jusqu'à 20 kg · enchaîne bras gauche / bras droit, 45\" après les deux",
             null,
             { dos: 2, biceps: 1 },
             4
@@ -2157,7 +2157,7 @@ function defaultMaison() {
             3
           ),
           exo(
-            "Extension triceps au-dessus de la tête (haltère 16 kg)",
+            "Extension triceps au-dessus de la tête (un haltère)",
             "3 × 10-15",
             '60"',
             "RIR 0-1",
@@ -2253,13 +2253,13 @@ function defaultMaison() {
             "Squat espagnol (élastique derrière les genoux, tibias verticaux)",
             "3 × 10-15",
             '90"',
-            "RIR 1-2 · haltère 16 kg tenu contre la poitrine",
+            "RIR 1-2 · haltère tenu contre la poitrine, jusqu'à 20 kg",
             null,
             { quadris: 2 },
             3
           ),
           exo(
-            "Développé militaire unilatéral (haltère 16 kg)",
+            "Développé militaire unilatéral (un haltère)",
             "3 × 6-12 / bras",
             '90"',
             "RIR 1-2 · abdos serrés, pas de cambrure",
@@ -2744,7 +2744,16 @@ function load() {
 }
 function migrate(st) {
   /* répare aussi les points doublés introduits par les transferts Outlook (« sem.. 1-2 ») */
-  const fix = v => (typeof v === "string" ? v.replace(/sandbag/gi, "haltères").replace(/([^.])\.\.(?!\.)/g, "$1.") : v);
+  const fix = v =>
+    typeof v === "string"
+      ? v
+          .replace(/sandbag/gi, "haltères")
+          .replace(/([^.])\.\.(?!\.)/g, "$1.")
+          /* janvier 2027 : 1 × 20 kg ou 2 × 14 kg au lieu de 16 et 12 ; l'historique suit le nom */
+          .replace("(haltère 16 kg)", "(un haltère)")
+          .replace("RIR 1-2 · 16 kg · enchaîne", "RIR 1-2 · jusqu'à 20 kg · enchaîne")
+          .replace("haltère 16 kg tenu contre la poitrine", "haltère tenu contre la poitrine, jusqu'à 20 kg")
+      : v;
   const fixExo = e => {
     e.name = fix(e.name);
     e.target = fix(e.target);
@@ -2757,6 +2766,7 @@ function migrate(st) {
       se.note = fix(se.note);
       (se.exos || []).forEach(fixExo);
     });
+    (st.progSets?.maison || []).forEach(se => (se.exos || []).forEach(fixExo));
     if (st.active && st.active.exos) st.active.exos.forEach(fixExo);
     (st.archive || []).forEach(h => {
       h.name = fix(h.name);
@@ -4206,6 +4216,16 @@ function progHint(e, loc, lpKnown) {
         ok: true,
         txt: `fourchette haute atteinte partout (${top}) → tente +${fr1(Plus.pas(), Plus.pas() % 1 ? undefined : 0)} kg, puis repars en bas de fourchette`
       };
+    const max = Plus.maxHaltere(e),
+      w = Math.max(0, ...lp.sets.map(st => parseFloat(st.w) || 0));
+    if (max && w)
+      return {
+        ok: true,
+        txt:
+          w < max
+            ? `fourchette haute atteinte (${top}) → passe à ${String(Math.min(max, w + Plus.pas())).replace(".", ",")} kg, puis repars en bas de fourchette`
+            : `fourchette haute atteinte (${top}) à ta charge max (${max} kg) → durcis : descente en 3", pause, élastique en plus ou variante plus dure`
+      };
     return {
       ok: true,
       txt: `fourchette haute atteinte (${top}) → haltère +1 cran si possible, sinon durcis : descente en 3", pause, élastique en plus ou variante plus dure`
@@ -4235,7 +4255,7 @@ const PROG_TARGETS = {
       t: {
         w1: "3×12 RIR 2-3 · charge légère",
         acc: "3×8-15 RIR 1-2 · haltères +1 cran quand 3×15",
-        int: '3×8-12 · 2×12 kg + descente 3"',
+        int: '3×8-12 · 2×14 kg + descente 3"',
         pic: "3 × max reps à ta charge max (RIR 0-1)"
       }
     },
@@ -4286,7 +4306,7 @@ const PROG_TARGETS = {
       m: ["roumain"],
       t: {
         w1: "3×10 RIR 2-3",
-        acc: "3×8-12 RIR 1-2 · 16 kg, puis 2×12 kg",
+        acc: "3×8-12 RIR 1-2 · 20 kg, puis 2×14 kg",
         int: '3×8-12 · descente 3"',
         pic: "3 × max reps à ta charge max"
       }
