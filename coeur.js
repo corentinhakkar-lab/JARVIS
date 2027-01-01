@@ -102,6 +102,8 @@ const LARGE = 360 / BOBINES.length,
     <g class="tourne"><circle r="143" class="points"/></g><g class="tourne inv"><path class="arcs" d="${arc(136, 0, 52)}${arc(136, 120, 172)}${arc(136, 240, 292)}"/></g>
     <circle r="126" fill="url(#lueur)" class="noyau"/><circle r="116" fill="url(#puits)"/><path id="onde"/>`;
 }
+/* L'épaisseur des bobines : un arc fin et lumineux en Or noir, des spires ailleurs. */
+const epais = () => (armure().id === "or" ? [194, 206] : [182, 220]);
 /* Allume n spires sur la bobine i. */
 function allumer(i, n) {
   if (dessinee[i] === n) return;
@@ -113,7 +115,7 @@ function allumer(i, n) {
   let plein = "",
     vide = "";
   for (let k = 0; k < SPIRES; k++) {
-    const s = secteur(182, 220, a + k * pas + 0.34, a + (k + 1) * pas - 0.34);
+    const s = secteur(...epais(), a + k * pas + 0.34, a + (k + 1) * pas - 0.34);
     if ((bas ? SPIRES - 1 - k : k) < n) plein += s;
     else vide += s;
   }
@@ -168,7 +170,9 @@ function peindreCentre(X = dernierX) {
       if (el.textContent !== t) el.textContent = t;
     };
   const des = DOMS.some(k => X[k] && k !== "courses");
-  dit("#c-n", m ? mmss(m.fin - Date.now()) : des ? String(n) : "–");
+  const enOr = armure().id === "or",
+    pct = Math.round(part * 100);
+  dit("#c-n", m ? mmss(m.fin - Date.now()) : des ? (enOr ? pct + "\u202f%" : String(n)) : "–");
   dit(
     "#c-t",
     etat === "ecoute"
@@ -178,12 +182,14 @@ function peindreCentre(X = dernierX) {
         : m
           ? m.nom || "Minuteur"
           : des
-            ? "à faire"
+            ? enOr
+              ? "de ta journée"
+              : "à faire"
             : attente
               ? "J'ouvre tes données"
               : "En veille"
   );
-  dit("#c-d", m ? "toucher pour arrêter" : fait ? `${fait} déjà ${fait > 1 ? "faits" : "fait"}` : "");
+  dit("#c-d", m ? "toucher pour arrêter" : enOr && des ? (n ? `${n} à faire` : "tout est fait") : fait ? `${fait} déjà ${fait > 1 ? "faits" : "fait"}` : "");
   $("#parler").classList.toggle("compte", !!m);
   $("#parler").setAttribute("aria-label", m ? "Arrêter le minuteur" : "Parler à Cortex");
   $("#part").setAttribute("stroke-dasharray", `${(Math.min(1, part) * 100).toFixed(2)} 100`);

@@ -26,7 +26,7 @@ const spiresB = i => {
   const a = i * LARGE - LARGE / 2 + 2.2,
     pas = (LARGE - 4.4) / SPIRES;
   let s = "";
-  for (let k = 0; k < SPIRES; k++) s += secteur(182, 220, a + k * pas + 0.34, a + (k + 1) * pas - 0.34);
+  for (let k = 0; k < SPIRES; k++) s += secteur(...epais(), a + k * pas + 0.34, a + (k + 1) * pas - 0.34);
   return s;
 };
 $("#bv-coeur").innerHTML =

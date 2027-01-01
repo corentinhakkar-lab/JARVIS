@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="commun.css">
 <link rel="stylesheet" href="jarvis.css">
 <link rel="stylesheet" href="cockpit.css">
+<link rel="stylesheet" href="or.css">
 <script>
 /* La bienvenue du jour, décidée avant le premier affichage : voir js/bienvenue.js. La journée commence à 5 heures. */
 try {
@@ -30,6 +31,7 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)
 </script>
 </head><body data-vue="accueil">
 <div id="bande" aria-hidden="true"></div>
+<div id="decor" aria-hidden="true"><i></i><i></i></div>
 <div id="bienvenue"><div id="bv-coeur" aria-hidden="true"></div><div id="bv-mots" role="status"><p id="bv-s"></p><p id="bv-d"></p><ul id="bv-l"></ul></div><p id="bv-p">Touche l'écran pour passer</p></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></symbol>
@@ -75,6 +77,7 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)
       <ul id="anneaux"></ul>
       <figure id="citation"><blockquote aria-live="polite"></blockquote><figcaption><span></span><button type="button" class="lien" id="c-autre">Une autre</button></figcaption></figure>
       <form id="f-noter"><input type="text" id="noter" aria-label="Noter ou demander" placeholder="12 € boulangerie, dentiste mardi 14h…" autocomplete="off" enterkeyhint="send"><button class="b p">Envoyer</button></form>
+      <section id="tuiles" aria-label="Quêtes du jour" hidden></section>
       <div class="duo2"><button type="button" class="b" data-briefing>Briefing</button><button type="button" class="b" data-bilan><span class="gd">Bilan de la semaine</span><span class="pt">Bilans</span></button><button type="button" class="b" data-bilan="mois">Bilan du mois</button><button type="button" class="b" data-liens>Liens</button></div>
     </div>
     <div class="cd">
@@ -144,6 +147,7 @@ if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)
 <script src="marchand.js"></script>
 <script src="charges.js"></script>
 <script src="abonnements.js"></script>
+<script src="or.js"></script>
 <script src="cockpit.js"></script>
 <script src="bienvenue.js"></script>
 <script src="depart.js"></script>

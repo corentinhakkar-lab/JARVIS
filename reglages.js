@@ -56,6 +56,20 @@ const ARMURES = [
     ...SAIRA
   },
   {
+    id: "or",
+    n: "Or noir",
+    a: "#F0B84E",
+    fond: "#0A0807",
+    carte: "#1A1511",
+    ligne: "#3B3126",
+    texte: "#F6F1E8",
+    mut: "#B9AE9C",
+    halo: "#4A2E0C",
+    fixe: "#FFDC8F",
+    titre: "Inter,system-ui,sans-serif",
+    corps: "Inter,system-ui,sans-serif"
+  },
+  {
     id: "mark3",
     n: "Mark III",
     a: "#FFCF5C",
@@ -150,7 +164,9 @@ function vetir(doc, A = armure()) {
   const r = doc.documentElement,
     s = r.style;
   if (r.dataset.armure === A.id) return;
+  if (doc === document) dessinee.fill(-1); // les bobines changent d'épaisseur
   r.dataset.armure = A.id;
+  if (doc !== document) r.dataset.cadre = ""; // une appli dans son cadre : voir la fin de commun.css
   for (const c of ["fond", "carte", "ligne", "texte", "mut", "titre", "corps"]) s.setProperty("--" + c, A[c]);
   s.setProperty("--chiffres", A.id === "ardoise" ? A.titre : A.corps);
   s.setProperty("--halo", A.halo);

@@ -387,6 +387,7 @@ function peindreCockpit(X) {
   peindreRangs(X);
   peindreRegularite();
   peindreSignaux(X);
+  peindreOr(X);
 }
 
 /* --- Les bobines ouvrent leur carte --- */
