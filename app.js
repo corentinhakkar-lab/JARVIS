@@ -443,14 +443,24 @@ const tirer = (n, a, z, th, sauf = []) => {
   }
   return out;
 };
+/* Ce qui est à revoir, le plus ancien d'abord. */
 const revisions = () => {
   const j = jour();
   return [
     ...Object.entries(S.srs)
       .filter(([id, v]) => v[0] <= j && parId.has(id))
-      .map(([id]) => parId.get(id)),
-    ...S.err.filter(e => e.due <= j).map(e => ({ ...e, err: e }))
-  ];
+      .map(([id, v]) => [v[0], parId.get(id)]),
+    ...S.err.filter(e => e.due <= j).map(e => [e.due, { ...e, err: e }])
+  ]
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    .map(x => x[1]);
+};
+/* L'objectif du jour : 10 révisions au plus. Le reste attend son tour. fait : combien aujourd'hui, sur : l'objectif (0 : rien à revoir). */
+const REVJ = 10;
+const revJour = () => {
+  const fait = auj().rev,
+    sur = Math.min(REVJ, fait + revisions().length);
+  return { fait: Math.min(fait, sur), sur };
 };
 const DELAIS = [1, 3, 7, 21, 60];
 const planifier = (p, ok) => {
@@ -749,13 +759,12 @@ const VUES = {
       return;
     }
     const a = auj(),
-      rev = revisions().length,
       l = lecSuiv(),
       reste = Math.max(0, 10 - a.pz + a.rev);
     const pl = (f, h, t, d) =>
       `<li><a href="#${h}"><span class="k ${f ? "on" : ""}"></span><strong>${t}</strong><span>${d}</span></a></li>`;
     const plan = () =>
-      `<h2>Séance du jour</h2><ul class="plan">${pl(!revisions().length, "revision", "Révisions", revisions().length || "à jour")}${pl(auj().pz - auj().rev >= 10, "jour", "10 problèmes", Math.min(10, auj().pz - auj().rev) + " / 10")}${pl(auj().les > 0, "lecon-" + l.id, esc(l.t), "leçon")}${pl(auj().jeu > 0, "jouer", "Une partie", "à analyser ensuite")}</ul>`;
+      `<h2>Séance du jour</h2><ul class="plan">${(({ fait, sur }) => pl(fait >= sur, "revision", sur ? nb(sur, "révision", "révisions") : "Révisions", sur ? fait + " / " + sur : "à jour"))(revJour())}${pl(auj().pz - auj().rev >= 10, "jour", "10 problèmes", Math.min(10, auj().pz - auj().rev) + " / 10")}${pl(auj().les > 0, "lecon-" + l.id, esc(l.t), "leçon")}${pl(auj().jeu > 0, "jouer", "Une partie", "à analyser ensuite")}</ul>`;
     const st = stage(
       `<section class="band"><div class="w grille"><div class="stat"><b class="v">${S.pr}</b><span class="c">niveau en problèmes</span></div><div class="stat"><b class="v">${serie()}</b><span class="c">${serie() > 1 ? "jours" : "jour"} de suite</span></div><div class="stat"><b class="v">${PAL().id === "p9" ? "2000+" : PAL().de + "–" + PAL().a}</b><span class="c">palier : ${PAL().nom}</span></div><div class="stat"><b class="v">${Object.keys(S.les).length} / ${LECONS.length}</b><span class="c">leçons validées</span></div></div></section>`
     );
@@ -951,20 +960,25 @@ const VUES = {
   },
 
   revision() {
-    const L = revisions();
+    const L = revisions(),
+      { fait, sur } = revJour(),
+      n = Math.min(sur - fait || REVJ, L.length); // l'objectif atteint, on peut continuer par dix
     new Serie({
       el: stage(),
       titre: "Révisions",
       type: "rev",
-      n: Math.min(15, L.length) || 0,
-      items: L.slice(0, 15),
+      n,
+      items: L.slice(0, n),
       fin: (r, s) => {
         s.dire(
           r.n
-            ? `${r.ok} sur ${r.n}. Les réussites reviendront plus tard, les ratés demain.`
+            ? `${r.ok} sur ${r.n}. ${(({ fait, sur }) => (fait >= sur ? "Tes révisions du jour sont faites. " : ""))(revJour())}Les réussites reviendront plus tard, les ratés demain.`
             : "Aucune révision aujourd'hui. Les problèmes ratés arriveront ici."
         );
-        s.act([["Retour à la séance", () => (location.hash = "jour")]]);
+        s.act([
+          ["Retour à la séance", () => (location.hash = "jour")],
+          ...(r.n && revisions().length ? [["Continuer les révisions", () => route(), 1]] : [])
+        ]);
       }
     });
   },
@@ -994,7 +1008,7 @@ const VUES = {
       "rookEndgame"
     ];
     const st = stage(
-      `<section class="band"><div class="w col"><h2>Travailler un thème</h2><p class="mut">Le pourcentage indique tes réussites sur ce thème. Le classement n'est pas modifié, puisque le thème est annoncé.</p><div class="chips">${T.map(t => `<button type="button" class="chip" data-t="${t}">${THEMES[t][0]}${S.th[t]?.[1] ? ` <span class="mut">${Math.round((100 * S.th[t][0]) / S.th[t][1])} %</span>` : ""}</button>`).join("")}</div><h2>Autres séries</h2><div class="row"><a class="chip" href="#revision">Révisions : ${revisions().length}</a><button type="button" class="chip" id="surv">Survie : trois erreurs et c'est fini</button><button type="button" class="chip" id="test">Test de niveau</button></div></div></section>`
+      `<section class="band"><div class="w col"><h2>Travailler un thème</h2><p class="mut">Le pourcentage indique tes réussites sur ce thème. Le classement n'est pas modifié, puisque le thème est annoncé.</p><div class="chips">${T.map(t => `<button type="button" class="chip" data-t="${t}">${THEMES[t][0]}${S.th[t]?.[1] ? ` <span class="mut">${Math.round((100 * S.th[t][0]) / S.th[t][1])} %</span>` : ""}</button>`).join("")}</div><h2>Autres séries</h2><div class="row"><a class="chip" href="#revision">Révisions${(({ fait, sur }) => (sur ? " : " + fait + " / " + sur : ""))(revJour())}</a><button type="button" class="chip" id="surv">Survie : trois erreurs et c'est fini</button><button type="button" class="chip" id="test">Test de niveau</button></div></div></section>`
     );
     const lib = () => {
       V++;
