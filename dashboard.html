@@ -639,8 +639,9 @@ const $ = s => document.querySelector(s),
     ["n", "Notes"]
   ], // « Jour » a deux écrans
   YR = new Date().getFullYear(),
-  NY = YR + 1;
-TABS[4][1] = NY + "";
+  NY = YR + 1,
+  PY = new Date().getMonth() === 11 ? NY : YR; // l'année du plan : la suivante se prépare en décembre
+TABS[4][1] = PY + "";
 function resetView() {
   try {
     const a = document.activeElement;
@@ -1153,7 +1154,7 @@ function vo() {
     gr = h < 5 ? "Nuit blanche" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir",
     st = streak(),
     qd = DL.filter(x => x.days[ti] === true);
-  return `<div class="g"><div class="panel w2"><div class="row sp" style="flex-wrap:nowrap"><div><div class="sub">${JF[wd(D)]}</div><div class="big">${D.getDate()} ${ML[D.getMonth()]}</div><p style="margin:8px 0 2px;font-weight:600">${gr}${S.name ? ", " + E(S.name) : ""}.</p><div class="sub">${nx ? "Prochain : " + E(nx.t) + " à " + nx.time + "." : "Rien d’urgent à l’horizon."}</div></div>${ring(pc, Math.round(pc * 100) + '<tspan font-size="14">%</tspan>', "Aujourd’hui", 124)}</div><p class="sub" style="margin:14px 0 8px">${dl > 1 ? dl + " jours" : "1 jour"} avant ${NY}</p><div class="bar"><i style="width:${yp * 100}%"></i></div></div>
+  return `<div class="g"><div class="panel w2"><div class="row sp" style="flex-wrap:nowrap"><div><div class="sub">${JF[wd(D)]}</div><div class="big">${D.getDate()} ${ML[D.getMonth()]}</div><p style="margin:8px 0 2px;font-weight:600">${gr}${S.name ? ", " + E(S.name) : ""}.</p><div class="sub">${nx ? "Prochain : " + E(nx.t) + " à " + nx.time + "." : "Rien d’urgent à l’horizon."}</div></div>${ring(pc, Math.round(pc * 100) + '<tspan font-size="14">%</tspan>', "Aujourd’hui", 124)}</div><p class="sub" style="margin:14px 0 8px">Encore ${dl > 1 ? dl + " jours" : "1 jour"} en ${YR}</p><div class="bar"><i style="width:${yp * 100}%"></i></div></div>
  <div class="panel"><div class="tete"><h3>Quêtes</h3><span class="sub">${qd.length} sur ${DL.length} aujourd’hui</span></div>${CS.q ? `<div class="bar"><i style="width:${DL.length ? (qd.length / DL.length) * 100 : 0}%"></i></div><p class="sub">${WS.length ? `Cette semaine : ${WS.filter(w => (w.current || 0) >= (w.objective || 1)).length} objectif${WS.filter(w => (w.current || 0) >= (w.objective || 1)).length > 1 ? "s atteints" : " atteint"} sur ${WS.length}.` : ""}</p>` : '<p class="sub">Quêtes en cours de chargement…</p>'}<button class="b" data-a="qs:dashboard">Ouvrir les quêtes</button></div>
  ${sgCard()}
  <div class="panel"><div class="tete"><h3>Vide ta tête</h3></div>${capt("Marcher tous les jours 18h", CH)}</div>
@@ -1192,9 +1193,9 @@ function vy() {
   for (let i = 0; i < pd; i++) all.push(null);
   for (let d = new Date(j); d.getFullYear() === YR; d.setDate(d.getDate() + 1)) all.push(iso(d));
   const nl = all.filter(x => x && lv(x) > 0).length;
-  return `<div class="g"><div class="panel w2"><div class="tete"><h3>Mon mot pour ${NY}</h3></div><input class="word" data-i="wd" value="${E(S.word)}" placeholder="Ton mot" aria-label="Mon mot"><div class="sub" style="margin:6px 0 14px">Des petites choses, faites chaque jour.</div><button class="b p" data-a="copy">Planifier ${NY} avec Claude</button><div class="sub">Copie ton mot, ta roue et tes objectifs. Colle-les dans Claude, il te posera le reste.</div></div>
+  return `<div class="g"><div class="panel w2"><div class="tete"><h3>Mon mot pour ${PY}</h3></div><input class="word" data-i="wd" value="${E(S.word)}" placeholder="Ton mot" aria-label="Mon mot"><div class="sub" style="margin:6px 0 14px">Des petites choses, faites chaque jour.</div><button class="b p" data-a="copy">Planifier ${PY} avec Claude</button><div class="sub">Copie ton mot, ta roue et tes objectifs. Colle-les dans Claude, il te posera le reste.</div></div>
  <div class="panel"><div class="tete"><h3>Roue de vie</h3><span class="sub">moy. ${(v.reduce((x, y) => x + y, 0) / 8).toFixed(1)}</span></div>${radar(v)}<div class="sub">Le plus bas en ce moment : <b style="color:var(--texte)">${mn}</b>. Commence par là.</div></div>
- <div class="panel"><div class="tete"><h3>Objectifs ${NY}</h3><span class="sub">${S.goals.filter(g => g.x).length}/${S.goals.length}</span></div>${S.goals.map((g, i) => `<div class="ligne ${g.x ? "d" : ""}">${chk(g.x, "go:" + i)}<span class="tx">${E(g.t)}</span><button class="icobtn nu" data-a="godel:${i}" aria-label="Supprimer">✕</button></div>`).join("")}<input data-e="goal" aria-label="Nouvel objectif" placeholder="Un objectif, puis Entrée" style="margin-top:8px"></div>
+ <div class="panel"><div class="tete"><h3>Objectifs ${PY}</h3><span class="sub">${S.goals.filter(g => g.x).length}/${S.goals.length}</span></div>${S.goals.map((g, i) => `<div class="ligne ${g.x ? "d" : ""}">${chk(g.x, "go:" + i)}<span class="tx">${E(g.t)}</span><button class="icobtn nu" data-a="godel:${i}" aria-label="Supprimer">✕</button></div>`).join("")}<input data-e="goal" aria-label="Nouvel objectif" placeholder="Un objectif, puis Entrée" style="margin-top:8px"></div>
  <div class="panel w0"><div class="tete"><h3>Domaines, de 1 à 10</h3></div><div class="rt">${AX.map(a => {
    const s = sc(a),
      adj = S.adj[a] || 0;
@@ -2288,7 +2289,7 @@ document.addEventListener("click", e => {
       else return;
       break;
     case "copy": {
-      const t = `Mon mot pour ${NY} : ${S.word || "(pas encore choisi)"}\nMa roue de vie (1 à 10) : ${AX.map(k => k + " " + sc(k).v).join(", ")}\nMes objectifs : ${S.goals.map(g => g.t).join(" ; ") || "(aucun pour l’instant)"}\nAide-moi à construire mon plan ${NY} : pose-moi tes questions une par une.`;
+      const t = `Mon mot pour ${PY} : ${S.word || "(pas encore choisi)"}\nMa roue de vie (1 à 10) : ${AX.map(k => k + " " + sc(k).v).join(", ")}\nMes objectifs : ${S.goals.map(g => g.t).join(" ; ") || "(aucun pour l’instant)"}\nAide-moi à construire mon plan ${PY} : pose-moi tes questions une par une.`;
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
         () => toast("Copié, colle-le dans Claude"),
         () => toast("Copie impossible ici")
