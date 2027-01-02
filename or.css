@@ -530,10 +530,10 @@ html[data-armure="or"] {
     animation: monte 0.5s var(--doux) backwards;
   }
   [data-armure="or"] #tuiles {
-    animation-delay: 0.05s !important;
+    animation-delay: 0.1s !important;
   }
   [data-armure="or"] #maintenant {
-    animation-delay: 0.1s !important;
+    animation-delay: 0.05s !important;
   }
   [data-armure="or"] :is(#cartes > article, #signaux, #regularite, #rangs) {
     animation-delay: 0.15s !important;
@@ -548,6 +548,10 @@ html[data-armure="or"] {
 
 /* Téléphone : l'anneau au-dessus du sommet */
 @container scene (max-width:759.98px) {
+  /* « Maintenant » (ordre 4) d'abord, les quêtes juste après */
+  [data-armure="or"] #tuiles {
+    order: 4;
+  }
   [data-armure="or"] #coeur {
     width: min(100%, 47dvh);
     margin-block: 2px -4px !important;
