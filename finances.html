@@ -1613,6 +1613,14 @@ function cumulSavings() {
     (+st.settings.startSavings || 0) +
     st.tx.reduce((s, t) => s + (groupOfTx(t) === "epargne" && efOf(t.cat) ? +t.amount || 0 : 0), 0));
 }
+/* Le matelas de sécurité, c'est le solde du Livret A : capital de départ + versements − retraits notés au Journal.
+   Sans catégorie « livret », on prend tout le fonds d'urgence. */
+function soldeLivret() {
+  const ids = st.cats.filter(c => c.group === "epargne" && /livret|\bldd/i.test(c.name)).map(c => c.id);
+  if (!ids.length) return cumulSavings();
+  const v = (+st.settings.startSavings || 0) + st.tx.reduce((s, t) => s + (ids.includes(t.cat) ? +t.amount || 0 : 0), 0);
+  return Math.round(v * 100) / 100;
+}
 /* épargne placée hors fonds d'urgence (dettes, placements, retraite…) — informatif */
 function cumulOutsideEF() {
   if (aggCache._out !== undefined) return aggCache._out;
@@ -3437,21 +3445,22 @@ function renderPlan() {
   const detteReste = notee ? patTotals().dettes : (detteTot - detteN) * detteMens;
   if (notee && dettes.length > 1) detteTot = 0; /* « 12/60 » ne parle que d'une seule dette */
 
-  const matelas = +st.plan.matelas || 0,
+  const matelas = soldeLivret(),
     cible = Math.max(1, +st.plan.matelasCible || 500);
   const goals = [
     {
       t: "Constituer le matelas de sécurité",
       sub:
         '<span class="amount">' +
-        eur(matelas) +
+        eur2(matelas) +
         "</span> / " +
         eur(cible) +
-        " — à jour : " +
-        '<input type="number" min="0" step="10" value="' +
+        " sur ton Livret A. " +
+        '<button type="button" class="btn ghost sm" onclick="this.hidden=true;this.nextElementSibling.hidden=false;this.nextElementSibling.querySelector(\'input\').focus()">Corriger le solde</button>' +
+        '<label hidden>Solde en € : <input type="number" min="0" step="0.01" inputmode="decimal" value="' +
         matelas +
-        '" onchange="planSetMatelas(this.value)"> €',
-      pct: (matelas / cible) * 100,
+        '" onchange="planSetMatelas(this.value)"></label>',
+      pct: Math.max(0, Math.min(100, (matelas / cible) * 100)),
       c: "var(--or2)",
       done: matelas >= cible
     },
@@ -3507,7 +3516,7 @@ function renderPlan() {
     {
       n: "Étape 1",
       t: "Matelas de sécurité",
-      s: "Garder " + eur(cible) + " d'avance sur le compte pour ne plus jamais payer d'agios.",
+      s: "Garder " + eur(cible) + " d'avance sur ton Livret A pour ne plus jamais payer d'agios.",
       done: matelas >= cible
     },
     {
@@ -3642,10 +3651,14 @@ function renderPlan() {
     .join("");
 }
 function planSetMatelas(v) {
-  st.plan.matelas = Math.max(0, parseFloat(v) || 0);
+  /* le vrai solde de la banque : l'écart avec le Journal va dans le capital de départ */
+  const vrai = parseFloat(String(v).replace(",", "."));
+  if (!(vrai >= 0)) return renderPlan();
+  st.settings.startSavings = Math.round(((+st.settings.startSavings || 0) + vrai - soldeLivret()) * 100) / 100;
+  aggCache = {};
   save();
   sndTick();
-  if (st.plan.matelas >= (+st.plan.matelasCible || 500))
+  if (vrai >= (+st.plan.matelasCible || 500))
     toast("Matelas complet — le découvert ne te touchera plus. Cap sur la suite.");
   renderPlan();
 }
