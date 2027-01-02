@@ -1,9 +1,4 @@
 /* L'armure Or noir : la scène derrière tout, des cartes en verre, les quêtes en objets d'or. Chargé en dernier ; ne touche à aucune autre armure. */
-@property --part-jour {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
 #decor,
 .halo,
 .etincelle {
@@ -13,51 +8,26 @@
   order: 3;
 }
 [data-armure="or"] {
-  --verre: linear-gradient(rgba(255, 240, 214, 0.05), rgba(255, 240, 214, 0.05)), rgba(13, 10, 7, 0.56);
+  --verre: linear-gradient(rgba(255, 240, 214, 0.05), rgba(255, 240, 214, 0.05)), rgba(30, 20, 13, 0.66);
   --fil: inset 0 0 0 1px rgba(255, 240, 214, 0.13);
   --lingot: linear-gradient(180deg, #ffdc8f, #eeb246 55%, #d18c22);
   --doux: cubic-bezier(0.2, 0.8, 0.2, 1);
   --trait: rgba(255, 240, 214, 0.11);
   --voile: rgba(255, 226, 170, 0.07);
   --mi: rgba(255, 226, 170, 0.26);
-  transition: --part-jour 1.2s var(--doux);
 }
 
-/* La scène : la montagne éteinte, et la même allumée, découverte du pied au sommet */
+/* La scène : un désert immobile, sous une brume de sable */
 [data-armure="or"] #decor {
   display: block;
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: #070605;
-}
-[data-armure="or"] #decor i {
-  position: absolute;
-  inset: 0;
-  background: url("or-portrait-nuit.webp") 50% 100% / cover no-repeat;
-}
-@media (max-width: 759.98px) and (max-aspect-ratio: 1/1) {
-  [data-armure="or"] #decor i {
-    top: -21dvh;
-  }
-}
-[data-armure="or"] #decor i + i {
-  --h: calc(var(--part-jour) * 20% + min(1, var(--part-jour) * 12) * 29%);
-  background-image: url("or-portrait.webp");
-  -webkit-mask-image: linear-gradient(to top, #000 calc(var(--h) - 4%), transparent calc(var(--h) + 7%));
-  mask-image: linear-gradient(to top, #000 calc(var(--h) - 4%), transparent calc(var(--h) + 7%));
-}
-[data-armure="or"] .sommet #decor i + i {
-  -webkit-mask-image: none;
-  mask-image: none;
+  background: #4b3a2e url("dune-portrait.webp") 50% 100% / cover no-repeat;
 }
 @media (min-aspect-ratio: 1/1) {
-  [data-armure="or"] #decor i {
-    background-image: url("or-paysage-nuit.webp");
-  }
-  [data-armure="or"] #decor i + i {
-    background-image: url("or-paysage.webp");
-    --h: calc(var(--part-jour) * 54% + min(1, var(--part-jour) * 12) * 18%);
+  [data-armure="or"] #decor {
+    background-image: url("dune-paysage.webp");
   }
 }
 [data-armure="or"] body {
@@ -65,7 +35,7 @@
   font-stretch: 100%;
 }
 html[data-armure="or"] {
-  background: #070605;
+  background: #4b3a2e;
 }
 [data-armure="or"] :is(h1, h2, h3, #c-n, #heure, #anneaux b, #l-rangs b, .quoi strong) {
   font-stretch: 100%;
@@ -147,7 +117,7 @@ html[data-armure="or"] {
   display: none;
 }
 [data-armure="or"] #toile .hc {
-  fill: rgba(246, 241, 232, 0.42);
+  fill: rgba(246, 241, 232, 0.78);
   font-size: 15px;
 }
 [data-armure="or"] .plein {
@@ -159,8 +129,8 @@ html[data-armure="or"] {
 }
 [data-armure="or"] .vide,
 [data-armure="or"] .eteinte .vide {
-  fill: #342c23;
-  stroke: #342c23;
+  fill: #35261b;
+  stroke: #35261b;
   stroke-width: 3;
   stroke-linejoin: round;
   opacity: 0.92;
@@ -184,11 +154,11 @@ html[data-armure="or"] {
 }
 [data-armure="or"] #toile .nm {
   paint-order: stroke;
-  stroke: rgba(7, 6, 5, 0.55);
+  stroke: rgba(40, 27, 18, 0.6);
   stroke-width: 4px;
 }
 [data-armure="or"] .piste {
-  stroke: rgba(255, 236, 205, 0.1);
+  stroke: rgba(255, 236, 205, 0.2);
   stroke-width: 2;
 }
 [data-armure="or"] .jour {
@@ -204,7 +174,7 @@ html[data-armure="or"] {
   font-size: 17.5cqmin;
   letter-spacing: -0.05em;
   line-height: 1;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+  text-shadow: none;
 }
 [data-armure="or"] .compte #c-n {
   font-size: 11.5cqmin;
@@ -215,6 +185,13 @@ html[data-armure="or"] {
 }
 [data-armure="or"] #anneaux b {
   font-size: clamp(22px, 2.3cqw, 30px);
+}
+
+[data-armure="or"] #toile circle[fill="url(#puits)"] {
+  display: none;
+}
+[data-armure="or"] #anneaux li {
+  display: grid;
 }
 
 /* Le champ où l'on dit ce qu'on a fait */
@@ -442,7 +419,7 @@ html[data-armure="or"] {
 
 /* La barre des applis : du verre, et une tuile éclairée pour l'écran ouvert */
 [data-armure="or"] #rail {
-  background: rgba(14, 11, 8, 0.72);
+  background: rgba(34, 24, 17, 0.78);
   border-color: rgba(255, 240, 214, 0.1);
   -webkit-backdrop-filter: blur(26px) saturate(1.3);
   backdrop-filter: blur(26px) saturate(1.3);
@@ -546,7 +523,7 @@ html[data-armure="or"] {
   }
 }
 
-/* Téléphone : l'anneau au-dessus du sommet */
+/* Téléphone : l'anneau dans le ciel */
 @container scene (max-width:759.98px) {
   /* « Maintenant » (ordre 4) d'abord, les quêtes juste après */
   [data-armure="or"] #tuiles {
@@ -642,20 +619,25 @@ html[data-armure="or"] {
   fill: #ffdb92;
 }
 [data-armure="or"] .bv-g {
-  color: #342c23;
+  color: #35261b;
 }
 [data-armure="or"] .bv-t {
   display: none;
 }
 [data-armure="or"] #anneaux button {
-  text-shadow:
-    0 0 6px #070605,
-    0 0 12px #070605,
-    0 0 20px #070605;
+  align-content: start;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--verre);
+  box-shadow: var(--fil);
+  text-shadow: none;
 }
-@container scene (min-width:1120px) {
-  [data-armure="or"] #anneaux button {
-    background: radial-gradient(closest-side, rgba(7, 6, 5, 0.72), transparent);
+@container scene (min-width:760px) and (max-width:1119.98px) {
+  [data-armure="or"] #citation {
+    padding: 12px 16px;
+    border-radius: 18px;
+    background: var(--verre);
+    box-shadow: var(--fil);
   }
 }
 

@@ -1,5 +1,5 @@
 "use strict";
-/* ============ L'armure Or noir : la montagne qui s'illumine avec la journée, et les quêtes en objets d'or ============ */
+/* ============ L'armure Or noir : le désert en fond, et les quêtes en objets d'or ============ */
 /* Rien n'est stocké ici, sauf « orVu » : l'armure est mise en place une fois, puis le choix de Réglages fait foi. */
 const enOrNoir = () => armure().id === "or";
 
@@ -119,15 +119,6 @@ function peindreTuiles(X) {
   const der = u.children[V.filter(d => !fait(d)).length - 1]; // la dernière encore à faire reste en vue
   u.scrollLeft = der ? Math.min(x, Math.max(0, der.offsetLeft - u.firstElementChild.offsetLeft)) : x; // même à 0 : le focus rendu à la tuile validée l'emmènerait au bout
   glisser(z, avant, ou(), L.some(d => fait(d) && avant.has(d.id) && !faites.has(d.id)));
-}
-
-/* La part de la journée déjà faite monte dans la montagne, du pied au sommet. */
-function peindreDecor(X) {
-  const f = faitDuJour(X),
-    n = aFaire.length,
-    p = f ? f / (f + n) : 0;
-  document.documentElement.style.setProperty("--part-jour", attente ? 0 : p.toFixed(3));
-  document.body.classList.toggle("sommet", !attente && p >= 1);
 }
 
 /* Quelques étincelles quand une quête est faite. */
@@ -254,6 +245,5 @@ function installerOr() {
 }
 function peindreOr(X) {
   installerOr();
-  peindreDecor(X);
   peindreTuiles(X);
 }

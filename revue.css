@@ -16,7 +16,7 @@
   background: none;
 }
 [data-armure="or"] #rv {
-  background: linear-gradient(rgba(8, 6, 5, 0.72), rgba(8, 6, 5, 0.9) 45%);
+  background: linear-gradient(rgba(28, 19, 13, 0.55), rgba(28, 19, 13, 0.84) 45%);
 }
 .en-revue :is(#scene, #rail, #v-jarvis) {
   visibility: hidden;

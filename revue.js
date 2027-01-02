@@ -168,7 +168,6 @@ function peindreRevue(haut) {
   $("#rv-corps").innerHTML = ECRANS[R.pas](X);
   $("#rv-av").style.visibility = R.pas ? "visible" : "hidden";
   $("#rv-ap").textContent = R.pas === 3 ? "Terminer" : "Continuer";
-  document.documentElement.style.setProperty("--part-jour", ((R.pas + 1) / 4).toFixed(2));
   document.querySelectorAll("#rv-corps .pousse").forEach(t => t.offsetParent && hausser(t));
   if (haut) $("#rv-corps").scrollTop = 0;
 }

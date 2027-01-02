@@ -63,7 +63,7 @@ const ARMURES = [
     carte: "#1A1511",
     ligne: "#3B3126",
     texte: "#F6F1E8",
-    mut: "#B9AE9C",
+    mut: "#D6CAB5",
     halo: "#4A2E0C",
     fixe: "#FFDC8F",
     titre: "Inter,system-ui,sans-serif",
@@ -172,7 +172,7 @@ function vetir(doc, A = armure()) {
   s.setProperty("--halo", A.halo);
   s.setProperty("--fixe", A.fixe);
   const m = doc.querySelector('meta[name="theme-color"]');
-  if (m) m.content = A.fond;
+  if (m) m.content = A.id === "or" ? "#4B3A2E" : A.fond;
   if (doc !== document && doc.head && !doc.getElementById("ecriture"))
     doc.head.append(
       Object.assign(doc.createElement("link"), {
